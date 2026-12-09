@@ -1,0 +1,1556 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>跑分真相 · 普通人也能看懂大模型的闯关游戏</title>
+<meta name="description" content="大模型的“跑分”到底在考什么？分高就一定好用吗？一个约 30 分钟的闯关小游戏，不用懂技术，边玩边看懂大模型和它们的成绩单。">
+<meta name="theme-color" content="#0b1020">
+<meta property="og:type" content="website">
+<meta property="og:title" content="跑分真相 · 普通人也能看懂大模型的闯关游戏">
+<meta property="og:description" content="亲自当一回模型、亲自上考场、亲手做一张“屠榜海报”——30 分钟看懂大模型跑分。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📊</text></svg>">
+<style>
+:root{
+  --bg:#0b1020; --panel:#161f3b; --panel2:#1e2a4e; --line:#2e3c6a;
+  --text:#eaeefb; --muted:#9ba8cb; --cyan:#5ee7ff; --violet:#a78bfa;
+  --amber:#fbbf24; --green:#34d399; --red:#f87171; --pink:#f472b6;
+  --r:16px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Source Han Sans SC",system-ui,sans-serif;
+  background:
+    radial-gradient(1100px 560px at 85% -10%,rgba(88,80,200,.33),transparent 70%),
+    radial-gradient(900px 520px at -10% 15%,rgba(20,120,140,.28),transparent 70%),
+    var(--bg);
+  background-attachment:fixed;
+  color:var(--text); line-height:1.7; font-size:16px;
+  -webkit-tap-highlight-color:transparent;
+}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+b,strong{color:#fff}
+em{font-style:normal;color:var(--amber)}
+.wrap{max-width:760px;margin:0 auto;padding:16px 16px 80px}
+
+/* top bar */
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:10px 16px;background:rgba(11,16,32,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,.06)}
+.brand{font-size:17px;cursor:pointer;white-space:nowrap}
+.brand b{background:linear-gradient(90deg,var(--cyan),var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent}
+.stats{display:flex;align-items:center;gap:8px;font-size:14px}
+.stat{background:rgba(255,255,255,.07);padding:3px 10px;border-radius:99px;white-space:nowrap}
+.iconbtn{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.07);font-size:15px;flex:none}
+.iconbtn:hover{background:rgba(255,255,255,.14)}
+
+/* generic */
+.panel{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--r);padding:18px;margin:14px 0;animation:rise .35s ease both}
+.panel h3{margin:6px 0 10px;font-size:19px;line-height:1.5}
+.tag{display:inline-block;font-size:12.5px;letter-spacing:.5px;color:var(--cyan);background:rgba(94,231,255,.1);border:1px solid rgba(94,231,255,.25);padding:1px 10px;border-radius:99px}
+.tag.amber{color:var(--amber);background:rgba(251,191,36,.1);border-color:rgba(251,191,36,.3)}
+.tag.pink{color:var(--pink);background:rgba(244,114,182,.1);border-color:rgba(244,114,182,.3)}
+.prose p{margin:8px 0}
+.prose ul{margin:8px 0;padding-left:20px}
+.prose li{margin:5px 0}
+.hint{color:var(--muted);font-size:14.5px;margin:6px 0}
+.small{font-size:13px;color:var(--muted)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:11px 22px;border-radius:12px;font-weight:600;
+  background:rgba(255,255,255,.08);border:1px solid var(--line);transition:transform .12s,background .15s,opacity .15s}
+.btn:hover{background:rgba(255,255,255,.14)}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:linear-gradient(90deg,#22b8d6,#7c6cf0);border-color:transparent;color:#fff;box-shadow:0 6px 20px rgba(100,110,240,.35)}
+.btn.primary:hover{filter:brightness(1.1)}
+.btn[disabled]{opacity:.35;pointer-events:none;box-shadow:none}
+.btn.ghost{background:none}
+.btn.sm{padding:6px 14px;font-size:14px;border-radius:10px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.center{text-align:center;justify-content:center}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes shake{0%,100%{transform:none}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+@keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
+.shake{animation:shake .35s}
+
+/* guide */
+.guide{display:flex;gap:10px;align-items:flex-start;margin:12px 0;animation:rise .4s ease both}
+.avatar{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:22px;
+  background:linear-gradient(135deg,#1e8fb0,#6a5be0);box-shadow:0 4px 14px rgba(90,100,230,.4)}
+.bubble{background:var(--panel2);border:1px solid var(--line);border-radius:4px 16px 16px 16px;padding:11px 15px;max-width:calc(100% - 52px)}
+
+/* chapter bar */
+.chapbar{display:flex;align-items:center;gap:10px;margin:4px 0 6px}
+.chapname{font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.progress{flex:1;height:8px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;min-width:60px}
+.progress i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--cyan),var(--violet));transition:width .4s}
+.stepfoot{display:flex;justify-content:flex-end;margin-top:18px}
+.next.ready{animation:pop .3s}
+
+/* quiz */
+.qtext{font-weight:600}
+.opts{display:grid;gap:10px;margin-top:12px}
+.opts.grid2{grid-template-columns:1fr 1fr}
+.opt{text-align:left;padding:12px 15px;border-radius:12px;background:rgba(255,255,255,.05);border:1.5px solid var(--line);transition:all .15s;line-height:1.55}
+.opt.center{text-align:center}
+.opt:hover{border-color:var(--cyan);background:rgba(94,231,255,.07)}
+.opt.locked{pointer-events:none;opacity:.55}
+.opt.right{border-color:var(--green);background:rgba(52,211,153,.14);opacity:1}
+.opt.wrong{border-color:var(--red);background:rgba(248,113,113,.14);opacity:1}
+.opts.mono .opt{font-family:ui-monospace,"SF Mono",Menlo,Consolas,"PingFang SC",monospace;font-size:14.5px}
+.explain{margin-top:14px;padding:12px 15px;border-radius:12px;border-left:4px solid var(--cyan);background:rgba(94,231,255,.07);animation:rise .3s ease both}
+.explain.ok{border-color:var(--green);background:rgba(52,211,153,.09)}
+.explain.bad{border-color:var(--red);background:rgba(248,113,113,.09)}
+.exhead{font-weight:700;margin-bottom:2px}
+
+/* file card (benchmark dossier) */
+.dossier{margin-top:14px;border:1px dashed rgba(251,191,36,.5);background:rgba(251,191,36,.06);border-radius:12px;padding:12px 15px;animation:rise .35s ease both}
+.dossier h4{margin:0 0 6px;color:var(--amber);font-size:16px}
+.dossier dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14.5px}
+.dossier dt{color:var(--muted);white-space:nowrap}
+.dossier dd{margin:0}
+
+/* predict */
+.sentence{font-size:21px;padding:14px 16px;border-radius:12px;background:rgba(0,0,0,.28);border:1px solid var(--line);margin:8px 0}
+.blank{display:inline-block;min-width:52px;text-align:center;margin:0 4px;padding:0 8px;border-radius:8px;border:2px dashed var(--cyan);color:var(--cyan)}
+.blank.filled{border-style:solid;background:rgba(94,231,255,.15);animation:pop .3s}
+.bars{margin-top:12px;display:grid;gap:7px}
+.bar{display:grid;grid-template-columns:96px 1fr 48px;gap:8px;align-items:center;font-size:14.5px}
+.bar .track{height:16px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden}
+.bar .fill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--cyan),var(--violet));transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.bar.lead .fill{background:linear-gradient(90deg,var(--amber),var(--pink))}
+.bar .pct{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;min-height:34px}
+.chip{padding:3px 12px;border-radius:99px;background:rgba(167,139,250,.16);border:1px solid rgba(167,139,250,.4);animation:pop .25s both}
+input[type=range]{width:100%;accent-color:#7c6cf0;height:28px;margin:6px 0}
+.knobs{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.knob{width:26px;height:26px;border-radius:50%;background:#0d1430;border:2px solid var(--line);position:relative;transition:transform .2s}
+.knob::after{content:"";position:absolute;left:50%;top:2px;width:2px;height:9px;margin-left:-1px;background:var(--cyan);border-radius:2px}
+
+/* timeline */
+.tl{position:relative;margin:10px 0 4px;padding-left:22px;border-left:2px solid var(--line);min-height:20px}
+.tlitem{position:relative;margin:0 0 12px;padding:10px 13px;background:rgba(52,211,153,.08);border:1px solid rgba(52,211,153,.35);border-radius:12px;animation:rise .35s both}
+.tlitem::before{content:"";position:absolute;left:-29px;top:16px;width:12px;height:12px;border-radius:50%;background:var(--green);box-shadow:0 0 0 4px rgba(52,211,153,.2)}
+.tlyear{font-weight:800;color:var(--green);margin-right:6px}
+.tlfact{font-size:14px;color:var(--muted);margin-top:3px}
+.pool{display:grid;gap:9px;margin-top:10px}
+.poolcard{text-align:left;padding:11px 14px;border-radius:12px;background:rgba(255,255,255,.05);border:1.5px solid var(--line);transition:all .15s}
+.poolcard:hover{border-color:var(--cyan)}
+
+/* era chat */
+.era{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-top:-4px}
+.era span.on{color:var(--cyan);font-weight:700}
+.chat{background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px}
+.msg{padding:8px 12px;border-radius:12px;margin:6px 0;max-width:92%;font-size:15px}
+.msg.u{background:#2b4a8f;margin-left:auto;border-bottom-right-radius:3px}
+.msg.a{background:rgba(255,255,255,.08);border-bottom-left-radius:3px;white-space:pre-line}
+.verdict{margin-top:10px;font-size:14.5px;color:var(--amber)}
+
+/* match */
+.mgrid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:12px;margin-top:10px}
+.mcol{display:grid;gap:9px;align-content:start}
+.mitem{position:relative;text-align:left;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.05);border:1.5px solid var(--line);font-size:14.5px;line-height:1.5;min-height:48px;transition:all .15s}
+.mitem.l{font-weight:700}
+.mitem:hover{border-color:var(--cyan)}
+.mitem.sel{border-color:var(--amber);background:rgba(251,191,36,.12);box-shadow:0 0 0 3px rgba(251,191,36,.15)}
+.mitem.okd{border-color:var(--green);background:rgba(52,211,153,.12);pointer-events:none}
+.mitem.okd::after{content:attr(data-n);position:absolute;right:-6px;top:-8px;width:21px;height:21px;border-radius:50%;background:var(--green);color:#052;font-size:12px;font-weight:800;display:grid;place-items:center}
+.msgline{min-height:22px;font-size:14px;color:var(--amber);margin-top:8px}
+
+/* ARC grid */
+.arcrow{display:flex;align-items:center;gap:10px;margin:10px 0;flex-wrap:wrap}
+.grid{display:grid;gap:3px;padding:4px;background:#070b1a;border-radius:8px;border:1px solid var(--line)}
+.cell{width:30px;height:30px;border-radius:4px;background:#182042}
+.cell.c1{background:#ef4444}.cell.c2{background:#3b82f6}.cell.c3{background:#facc15}
+.grid.edit .cell{cursor:pointer}
+.grid.edit .cell:hover{outline:2px solid rgba(255,255,255,.5)}
+.arrow{font-size:22px;color:var(--muted)}
+.palette{display:flex;gap:8px;align-items:center;margin:10px 0;flex-wrap:wrap}
+.swatch{width:34px;height:34px;border-radius:8px;border:2px solid transparent;background:#182042}
+.swatch.c1{background:#ef4444}.swatch.c2{background:#3b82f6}.swatch.c3{background:#facc15}
+.swatch.on{border-color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.2)}
+
+/* arena */
+.duel{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+.ans{background:rgba(0,0,0,.25);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14.5px;display:flex;flex-direction:column;gap:8px}
+.ans h4{margin:0;font-size:14px;color:var(--muted)}
+.ans .body{flex:1;white-space:pre-line}
+.ans.picked{border-color:var(--amber);box-shadow:0 0 0 3px rgba(251,191,36,.15)}
+.ans mark{background:rgba(248,113,113,.3);color:#fff;padding:0 3px;border-radius:4px}
+.ans mark.good{background:rgba(52,211,153,.3)}
+
+/* scorecard */
+.sheet{border-radius:14px;overflow:hidden;border:1px solid var(--line);margin-top:10px}
+.sheethead{padding:14px 16px;background:linear-gradient(90deg,#3b2c8f,#0f6f8a);font-weight:800;font-size:18px}
+.sheethead small{display:block;font-weight:400;font-size:13px;opacity:.85}
+.srow{width:100%;display:block;text-align:left;padding:11px 16px;border-top:1px solid var(--line);background:rgba(255,255,255,.03)}
+.srow:hover{background:rgba(255,255,255,.07)}
+.srow .line{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.srow .val{font-weight:800;font-size:18px;color:var(--cyan);font-variant-numeric:tabular-nums}
+.srow .dec{display:none;margin-top:6px;font-size:14.5px;color:#dfe6fb;border-left:3px solid var(--amber);padding-left:10px}
+.srow.open .dec{display:block;animation:rise .3s both}
+.srow.open{background:rgba(251,191,36,.06)}
+.bigstat{font-size:34px;font-weight:800;text-align:center;margin:6px 0;background:linear-gradient(90deg,var(--cyan),var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent;font-variant-numeric:tabular-nums}
+.vs{display:flex;height:26px;border-radius:99px;overflow:hidden;font-size:13px;font-weight:700}
+.vs div{display:grid;place-items:center;transition:width .25s;white-space:nowrap;overflow:hidden}
+.vs .a{background:#22b8d6;color:#012}.vs .b{background:#7c6cf0}
+.tasklist{display:grid;gap:6px;margin-top:10px}
+.task{display:flex;justify-content:space-between;gap:10px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.03);font-size:14.5px;transition:all .25s}
+.task.can{border-color:rgba(52,211,153,.5);background:rgba(52,211,153,.1)}
+.task .st{white-space:nowrap}
+
+/* traps */
+.student{display:flex;gap:12px;align-items:center;margin:10px 0}
+.student .face{font-size:40px}
+.speech{flex:1;background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.meter{margin-top:10px}
+.meter .lab{display:flex;justify-content:space-between;font-size:14px}
+.meter .track{height:18px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden;margin-top:3px}
+.meter .fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--green),var(--cyan));transition:width .5s,background .5s}
+.chart{display:flex;align-items:flex-end;gap:10px;height:190px;margin-top:14px;padding:0 4px;border-bottom:1px solid var(--line);position:relative}
+.chart .col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.chart .colbar{width:100%;max-width:56px;border-radius:8px 8px 0 0;background:linear-gradient(180deg,var(--violet),#3b3f9a);transition:height .8s cubic-bezier(.2,.8,.2,1);height:0}
+.chart .colv{font-size:13px;font-weight:700;margin-bottom:3px}
+.chartx{display:flex;gap:10px;padding:4px 4px 0;font-size:12.5px;color:var(--muted)}
+.chartx span{flex:1;text-align:center}
+.ceiling{position:absolute;left:0;right:0;border-bottom:2px dashed var(--amber);font-size:12px;line-height:1.4;color:var(--amber);text-align:left;padding-left:4px}
+.picks{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}
+.pick{text-align:left;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:rgba(255,255,255,.04);font-size:14.5px;transition:all .15s}
+.pick .rk{float:right;font-weight:800}
+.pick .rk.r1{color:var(--amber)}
+.pick.on{border-color:var(--amber);background:rgba(251,191,36,.12)}
+.poster{margin-top:14px;border-radius:16px;padding:22px 18px;text-align:center;background:linear-gradient(135deg,#ff5f6d,#7a2ff7 55%,#1fa2ff);box-shadow:0 12px 40px rgba(122,47,247,.4);animation:pop .4s both}
+.poster h4{margin:0;font-size:26px;letter-spacing:2px;text-shadow:0 2px 10px rgba(0,0,0,.3)}
+.poster .sub{font-size:15px;opacity:.95;margin:4px 0 12px}
+.poster .pl{background:rgba(0,0,0,.25);border-radius:10px;padding:7px 10px;margin:6px auto;max-width:340px;font-weight:700}
+.poster .fine{font-size:10px;opacity:.6;margin-top:10px}
+.switches{display:grid;gap:9px;margin-top:10px}
+.sw{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 13px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.03);text-align:left;width:100%}
+.sw .what{font-size:14.5px}
+.sw .what small{display:block;color:var(--muted)}
+.sw .state{flex:none;font-size:13px;font-weight:700;padding:4px 10px;border-radius:99px;background:rgba(251,191,36,.16);color:var(--amber);white-space:nowrap}
+.sw.daily .state{background:rgba(94,231,255,.14);color:var(--cyan)}
+.casebox{margin-top:12px;padding:11px 14px;border-radius:12px;background:rgba(244,114,182,.07);border:1px solid rgba(244,114,182,.3);font-size:14.5px}
+.casebox b.t{color:var(--pink)}
+
+/* clients */
+.client{display:flex;gap:12px;align-items:flex-start;margin-bottom:10px}
+.client .face{font-size:44px;line-height:1}
+.models{display:grid;gap:10px;margin-top:10px}
+.model{text-align:left;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;background:rgba(255,255,255,.04);transition:all .15s;width:100%}
+.model:hover{border-color:var(--cyan)}
+.model .nm{font-weight:800;font-size:17px}
+.model .specs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.spec{font-size:12.5px;padding:2px 9px;border-radius:99px;background:rgba(255,255,255,.07);white-space:nowrap}
+.spec.hi{background:rgba(251,191,36,.18);color:var(--amber)}
+.model .note{font-size:13.5px;color:var(--muted);margin-top:6px}
+.model.locked{pointer-events:none;opacity:.5}
+.model.best{border-color:var(--green);background:rgba(52,211,153,.1);opacity:1}
+.model.okay{border-color:var(--amber);background:rgba(251,191,36,.08);opacity:1}
+.model.poor{border-color:var(--red);background:rgba(248,113,113,.1);opacity:1}
+.sat{font-size:22px;letter-spacing:2px}
+
+/* home & map */
+.hero{text-align:center;padding:34px 0 10px}
+.hero .logo{font-size:64px;line-height:1;animation:pop .5s both}
+.hero h1{font-size:44px;margin:10px 0 0;letter-spacing:4px;background:linear-gradient(90deg,var(--cyan),var(--violet),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .subt{color:var(--muted);margin:6px 0 18px}
+.ticker{overflow:hidden;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:18px 0;padding:8px 0;white-space:nowrap;mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.ticker div{display:inline-block;animation:tick 38s linear infinite;padding-left:100%}
+.ticker span{margin-right:44px;color:#cfd7f5}
+@keyframes tick{to{transform:translateX(-100%)}}
+.feat{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0;text-align:left}
+.feat div{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:14px}
+.feat b{display:block;font-size:15px;margin-bottom:2px}
+.maphead{margin:10px 0 4px}
+.maphead h2{margin:0;font-size:24px}
+.chap{display:flex;gap:14px;align-items:center;width:100%;text-align:left;padding:14px 16px;margin:12px 0;border-radius:var(--r);
+  background:linear-gradient(180deg,var(--panel2),var(--panel));border:1.5px solid var(--line);transition:all .15s;animation:rise .35s both}
+.chap:hover{border-color:var(--cyan);transform:translateY(-2px)}
+.chap .ico{flex:none;width:54px;height:54px;border-radius:14px;display:grid;place-items:center;font-size:28px;background:rgba(255,255,255,.07)}
+.chap .meta{flex:1;min-width:0}
+.chap .t{font-weight:800;font-size:17px}
+.chap .d{font-size:14px;color:var(--muted)}
+.chap .s{flex:none;font-size:17px;white-space:nowrap}
+.chap.lock{opacity:.45;pointer-events:none}
+.chap.cur{border-color:var(--violet);box-shadow:0 0 0 3px rgba(167,139,250,.18)}
+.star{color:#44507c}.star.on{color:var(--amber)}
+.bigstars{font-size:46px;letter-spacing:6px;text-align:center}
+.bigstars .star.on{display:inline-block;animation:pop .45s both}
+.cardgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:12px}
+.kcard{border-radius:14px;padding:12px 14px;background:linear-gradient(160deg,rgba(124,108,240,.22),rgba(34,184,214,.1));border:1px solid rgba(167,139,250,.4);animation:rise .35s both}
+.kcard .ki{font-size:26px}
+.kcard .kt{font-weight:800;margin:2px 0}
+.kcard .ke{font-size:12px;color:var(--cyan);opacity:.9;margin:-1px 0 4px;line-height:1.35}
+.kcard .kx{font-size:13.5px;color:#d5dcf5}
+.kcard.off{background:rgba(255,255,255,.03);border:1px dashed var(--line);color:var(--muted)}
+.kcard.off .kx{color:var(--muted)}
+.cert{text-align:center;border-radius:20px;padding:26px 20px;margin:16px 0;border:2px solid rgba(251,191,36,.6);
+  background:radial-gradient(500px 240px at 50% 0,rgba(251,191,36,.18),transparent 70%),linear-gradient(180deg,var(--panel2),var(--panel));animation:pop .5s both}
+.cert .medal{font-size:60px}
+.cert h2{margin:6px 0;font-size:28px;color:var(--amber)}
+.rules{counter-reset:r;display:grid;gap:9px;margin:12px 0;text-align:left}
+.rules div{counter-increment:r;position:relative;padding:10px 14px 10px 50px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04)}
+.rules div::before{content:counter(r);position:absolute;left:12px;top:50%;transform:translateY(-50%);width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:linear-gradient(135deg,var(--cyan),var(--violet));color:#012}
+.confetti{position:fixed;top:-30px;font-size:22px;z-index:50;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg);opacity:.2}}
+.foot{margin-top:26px;text-align:center;font-size:12.5px;color:var(--muted)}
+
+.tlitem,.explain,.poster,.dossier{scroll-margin-top:70px}
+.stats{min-width:0}
+@media (max-width:420px){.cell{width:22px!important;height:22px!important}.arcrow{gap:6px}}
+@media (max-width:350px){.brand b{display:none}}
+@media (max-width:560px){
+  .hero h1{font-size:34px}
+  .feat{grid-template-columns:1fr}
+  .duel{grid-template-columns:1fr}
+  .picks{grid-template-columns:1fr}
+  .mgrid{grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:8px}
+  .mitem{font-size:13.5px;padding:8px 9px}
+  .cell{width:26px;height:26px}
+  .sentence{font-size:18px}
+  .stats .stat{padding:3px 8px;font-size:13px}
+}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}.ticker div{animation:none;padding-left:0}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<noscript>这个游戏需要开启 JavaScript 才能运行。</noscript>
+<script>
+"use strict";
+/* =========================================================
+   跑分真相 —— 玩中学 · 大模型与跑分
+   单文件、无依赖，双击即可在浏览器里运行
+   ========================================================= */
+
+/* ---------- 小工具 ---------- */
+function h(tag, attrs){
+  const el = document.createElement(tag);
+  if (attrs) for (const k in attrs){
+    const v = attrs[k];
+    if (v == null || v === false) continue;
+    if (k === 'class') el.className = v;
+    else if (k === 'html') el.innerHTML = v;
+    else if (k === 'style') el.style.cssText = v;
+    else if (k.slice(0,2) === 'on' && typeof v === 'function') el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  for (let i = 2; i < arguments.length; i++) addKid(el, arguments[i]);
+  return el;
+}
+function addKid(el, c){
+  if (c == null || c === false) return;
+  if (Array.isArray(c)) { c.forEach(x => addKid(el, x)); return; }
+  el.appendChild(c.nodeType ? c : document.createTextNode(String(c)));
+}
+function shuffle(a){ a = a.slice(); for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function range(n){ const r = []; for (let i = 0; i < n; i++) r.push(i); return r; }
+function shakeEl(el){ el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
+function reveal(el){ setTimeout(() => { try { el.scrollIntoView({behavior:'smooth', block:'nearest'}); } catch(e){} }, 80); }
+
+/* ---------- 存档 ---------- */
+const SAVE_KEY = 'paofen-zhenxiang-v1';
+function freshState(){ return { stars:{}, cards:{}, mistakes:{}, arena:null, sound:true, free:false, finished:false }; }
+function loadState(){
+  try { const r = JSON.parse(localStorage.getItem(SAVE_KEY)); if (r && typeof r === 'object') return Object.assign(freshState(), r); } catch(e){}
+  return freshState();
+}
+let S = loadState();
+function save(){ try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch(e){} }
+
+/* ---------- 音效（可在右上角关闭） ---------- */
+let AC = null;
+function beep(kind){
+  if (!S.sound) return;
+  try {
+    const Ctor = window.AudioContext || window.webkitAudioContext; if (!Ctor) return;
+    AC = AC || new Ctor();
+    if (AC.state === 'suspended') AC.resume();
+    const t = AC.currentTime;
+    const seq = kind === 'ok' ? [[660,0],[880,.09]] : kind === 'bad' ? [[196,0],[165,.11]] : kind === 'win' ? [[523,0],[659,.11],[784,.22],[1047,.34]] : [[540,0]];
+    seq.forEach(p => {
+      const o = AC.createOscillator(), g = AC.createGain();
+      o.type = kind === 'bad' ? 'triangle' : 'sine'; o.frequency.value = p[0];
+      g.gain.setValueAtTime(0.0001, t + p[1]);
+      g.gain.exponentialRampToValueAtTime(0.08, t + p[1] + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + p[1] + 0.18);
+      o.connect(g); g.connect(AC.destination); o.start(t + p[1]); o.stop(t + p[1] + 0.2);
+    });
+  } catch(e){}
+}
+function confetti(){
+  const bits = ['⭐','🎉','✨','📊','🏆','💡'];
+  for (let i = 0; i < 26; i++){
+    const s = h('span', {class:'confetti'}, bits[i % bits.length]);
+    s.style.left = (Math.random() * 100) + 'vw';
+    s.style.animationDuration = (1.8 + Math.random() * 1.8) + 's';
+    s.style.animationDelay = (Math.random() * 0.5) + 's';
+    document.body.appendChild(s);
+    setTimeout(() => s.remove(), 4500);
+  }
+}
+
+/* ---------- 画面骨架 ---------- */
+const app = document.getElementById('app');
+let inRun = false;
+function totalStars(){ let n = 0; for (const k in S.stars) n += S.stars[k]; return n; }
+function starsHtml(n){ let s = ''; for (let i = 0; i < 3; i++) s += '<span class="star' + (i < n ? ' on' : '') + '"' + (i < n ? ' style="animation-delay:' + (i * 0.18) + 's"' : '') + '>★</span>'; return s; }
+function leaveRun(){
+  if (inRun && !window.confirm('现在离开，这一轮的得分不会保存。确定回到地图吗？')) return;
+  showMap();
+}
+function topbar(){
+  return h('header', {class:'top'},
+    h('div', {class:'brand', onclick: leaveRun, title:'回到地图'}, '📊 ', h('b', null, '跑分真相')),
+    h('div', {class:'stats'},
+      h('span', {class:'stat', title:'已获得的星星'}, '⭐ ' + totalStars() + '/' + (CHAPTERS.length * 3)),
+      h('span', {class:'stat', title:'已收集的知识卡'}, '🃏 ' + Object.keys(S.cards).length + '/' + Object.keys(CARDS).length),
+      h('button', {class:'iconbtn', title:'声音开关', onclick(e){ S.sound = !S.sound; save(); e.currentTarget.textContent = S.sound ? '🔊' : '🔇'; }}, S.sound ? '🔊' : '🔇')
+    ));
+}
+function screen(){
+  app.innerHTML = '';
+  const main = h('main', {class:'wrap'});
+  for (let i = 0; i < arguments.length; i++) addKid(main, arguments[i]);
+  app.appendChild(topbar()); app.appendChild(main);
+  window.scrollTo(0, 0);
+}
+
+/* ---------- 通用关卡积木 ---------- */
+function guide(html){ return h('div', {class:'guide'}, h('div', {class:'avatar'}, '🤖'), h('div', {class:'bubble prose', html: html})); }
+
+// 剧情对话
+function story(){
+  const lines = Array.prototype.slice.call(arguments);
+  return { render(ctx){ lines.forEach((l, k) => { const g = guide(l); g.style.animationDelay = (k * 0.22) + 's'; ctx.body.appendChild(g); }); ctx.done(); } };
+}
+// 知识面板
+function info(title, html, tag){
+  return { render(ctx){ ctx.body.appendChild(h('div', {class:'panel'}, h('div', {class:'tag'}, tag || '知识点'), h('h3', null, title), h('div', {class:'prose', html: html}))); ctx.done(); } };
+}
+function explainBox(ok, html, neutral){
+  return h('div', {class:'explain ' + (neutral ? '' : ok ? 'ok' : 'bad')},
+    h('div', {class:'exhead'}, neutral ? '💡 解读' : ok ? '✅ 答对了！' : '❌ 不太对'),
+    h('div', {class:'prose', html: html}));
+}
+function dossier(d){
+  const dl = h('dl');
+  d.rows.forEach(r => { dl.appendChild(h('dt', null, r[0])); dl.appendChild(h('dd', {html: r[1]})); });
+  return h('div', {class:'dossier'}, h('h4', null, '📋 考场档案：' + d.name), dl);
+}
+
+// 单选题（可计分、会进错题本）
+const QUIZ = {};
+function quiz(q){ if (q.id) QUIZ[q.id] = q; return { render(ctx){ renderQuiz(ctx, q); } }; }
+function renderQuiz(ctx, q){
+  const box = h('div', {class:'panel'});
+  box.appendChild(h('div', {class:'tag' + (q.tagClass ? ' ' + q.tagClass : '')}, q.tag || '小测验'));
+  if (q.pre) box.appendChild(h('div', {class:'prose', html: q.pre}));
+  box.appendChild(h('h3', {class:'qtext', html: q.q}));
+  const list = h('div', {class:'opts' + (q.mono ? ' mono' : '')});
+  const order = q.keep ? range(q.opts.length) : shuffle(range(q.opts.length));
+  let answered = false;
+  order.forEach(oi => {
+    const b = h('button', {class:'opt', 'data-i': oi, html: q.opts[oi]});
+    b.addEventListener('click', () => {
+      if (answered) return; answered = true;
+      const ok = oi === q.ans;
+      list.querySelectorAll('.opt').forEach(x => { x.classList.add('locked'); if (+x.getAttribute('data-i') === q.ans) x.classList.add('right'); });
+      if (!ok) b.classList.add('wrong');
+      beep(ok ? 'ok' : 'bad');
+      const ex = explainBox(ok, q.why, q.unscored && !ok);
+      box.appendChild(ex);
+      if (q.dossier) box.appendChild(dossier(q.dossier));
+      if (!q.unscored){ ctx.score(ok ? 1 : 0, 1); ctx.mistake(q.id, ok); }
+      ctx.done(); reveal(ex);
+    });
+    list.appendChild(b);
+  });
+  box.appendChild(list);
+  ctx.body.appendChild(box);
+}
+
+// 连连看
+function matchStep(cfg){
+  return { render(ctx){
+    const box = h('div', {class:'panel'});
+    box.appendChild(h('div', {class:'tag'}, cfg.tag || '连连看'));
+    box.appendChild(h('h3', null, cfg.title));
+    box.appendChild(h('p', {class:'hint'}, '玩法：先点左边一项，再点右边和它对应的一项。'));
+    const L = h('div', {class:'mcol'}), R = h('div', {class:'mcol'});
+    const msg = h('div', {class:'msgline'});
+    let sel = null, miss = 0, left = cfg.pairs.length, n = 0;
+    shuffle(range(cfg.pairs.length)).forEach(k => {
+      const b = h('button', {class:'mitem l', 'data-k': k, html: cfg.pairs[k][0]});
+      b.addEventListener('click', () => {
+        if (b.classList.contains('okd')) return;
+        L.querySelectorAll('.sel').forEach(x => x.classList.remove('sel'));
+        b.classList.add('sel'); sel = b; msg.textContent = '';
+      });
+      L.appendChild(b);
+    });
+    shuffle(range(cfg.pairs.length)).forEach(k => {
+      const b = h('button', {class:'mitem r', 'data-k': k, html: cfg.pairs[k][1]});
+      b.addEventListener('click', () => {
+        if (b.classList.contains('okd')) return;
+        if (!sel){ msg.textContent = '👈 先在左边选一项'; return; }
+        if (sel.getAttribute('data-k') === b.getAttribute('data-k')){
+          n++; sel.classList.remove('sel'); sel.classList.add('okd'); b.classList.add('okd');
+          sel.setAttribute('data-n', n); b.setAttribute('data-n', n);
+          sel = null; left--; beep('ok'); msg.textContent = '';
+          if (left === 0){
+            const got = Math.max(0, cfg.pairs.length - miss);
+            ctx.score(got, cfg.pairs.length);
+            const ex = explainBox(true, (miss === 0 ? '<p>一次全对，漂亮！</p>' : '<p>全部配对完成（中途错了 ' + miss + ' 次）。</p>') + (cfg.after || ''), miss > 0);
+            box.appendChild(ex); ctx.done(); reveal(ex);
+          }
+        } else { miss++; beep('bad'); shakeEl(b); msg.textContent = '不是这一对，再想想～'; }
+      });
+      R.appendChild(b);
+    });
+    box.appendChild(h('div', {class:'mgrid'}, L, R));
+    box.appendChild(msg);
+    ctx.body.appendChild(box);
+  } };
+}
+
+/* ---------- 章节运行器 ---------- */
+function runSteps(title, steps, onFinish){
+  inRun = true;
+  let i = 0; const tally = {got:0, max:0};
+  function show(){
+    if (i >= steps.length){ inRun = false; onFinish(tally); return; }
+    const body = h('div', {class:'stepbody'});
+    const nextBtn = h('button', {class:'btn primary next', disabled:true}, i === steps.length - 1 ? '完成 ✓' : '继续 →');
+    nextBtn.addEventListener('click', () => { beep('tap'); i++; show(); });
+    const ctx = {
+      body: body,
+      done(){ nextBtn.disabled = false; nextBtn.classList.add('ready'); },
+      score(g, m){ tally.got += g; tally.max += m; },
+      mistake(id, ok){ if (!id) return; if (ok) delete S.mistakes[id]; else S.mistakes[id] = 1; save(); }
+    };
+    screen(
+      h('div', {class:'chapbar'},
+        h('button', {class:'iconbtn', title:'回到地图', onclick: leaveRun}, '✕'),
+        h('div', {class:'chapname'}, title),
+        h('div', {class:'progress'}, h('i', {style:'width:' + Math.round(i / steps.length * 100) + '%'})),
+        h('span', {class:'small'}, (i + 1) + '/' + steps.length)),
+      body,
+      h('div', {class:'stepfoot'}, nextBtn));
+    steps[i].render(ctx);
+  }
+  show();
+}
+function runChapter(ci){
+  const ch = CHAPTERS[ci];
+  runSteps(ch.icon + ' 第 ' + (ci + 1) + ' 章 · ' + ch.title, ch.steps, tally => finishChapter(ci, tally));
+}
+function finishChapter(ci, tally){
+  const ch = CHAPTERS[ci];
+  const ratio = tally.max ? tally.got / tally.max : 1;
+  const stars = ratio >= 0.75 ? 3 : ratio >= 0.5 ? 2 : 1;
+  const best = Math.max(S.stars[ci] || 0, stars);
+  S.stars[ci] = best;
+  const fresh = ch.cards.filter(id => !S.cards[id]);
+  ch.cards.forEach(id => { S.cards[id] = 1; });
+  save(); beep('win'); confetti();
+  const isLast = ci === CHAPTERS.length - 1;
+  const allDone = CHAPTERS.every((c, i) => S.stars[i]);
+  const words = stars === 3 ? '太强了，表现出色！' : stars === 2 ? '不错！大部分都掌握了。' : '通关了！答错的选择题会进错题本，随时可以重练。';
+  screen(
+    h('div', {class:'panel center'},
+      h('div', {class:'tag amber'}, '第 ' + (ci + 1) + ' 章通关'),
+      h('h3', null, ch.icon + ' ' + ch.title),
+      h('div', {class:'bigstars', html: starsHtml(stars)}),
+      h('p', null, words),
+      tally.max ? h('p', {class:'small'}, '本章得分 ' + tally.got + ' / ' + tally.max + (best > stars ? '（历史最佳 ' + best + ' 星）' : '')) : null),
+    h('div', {class:'panel'},
+      h('div', {class:'tag'}, fresh.length ? '新获得 ' + fresh.length + ' 张知识卡' : '本章知识卡'),
+      h('div', {class:'cardgrid'}, ch.cards.map(cardEl))),
+    h('div', {class:'row', style:'justify-content:flex-end;margin-top:16px'},
+      h('button', {class:'btn', onclick: showMap}, '回到地图'),
+      allDone
+        ? h('button', {class:'btn primary', onclick: showFinal}, '领取结业证书 🎓')
+        : isLast ? null
+        : h('button', {class:'btn primary', onclick: () => runChapter(ci + 1)}, '下一章：' + CHAPTERS[ci + 1].title + ' →')),
+    (isLast && !allDone) ? h('p', {class:'hint', style:'text-align:right'}, '把前面的章节也通关，就能领取结业证书。') : null);
+}
+function cardEl(id){
+  const c = CARDS[id];
+  return h('div', {class:'kcard'}, h('div', {class:'ki'}, c.icon), h('div', {class:'kt'}, c.title), CARD_EN[id] ? h('div', {class:'ke', lang:'en'}, CARD_EN[id]) : null, h('div', {class:'kx', html: c.text}));
+}
+
+/* ---------- 首页 / 地图 / 图鉴 / 错题本 / 结业 ---------- */
+function showHome(){
+  inRun = false;
+  const started = Object.keys(S.stars).length > 0;
+  const heads = ['🔥 新模型发布：十二项跑分第一！', '📈 又一家宣布“全面屠榜”', '🤔 跑分第一，为什么我用着还不如上一代？', '🏆 擂台分再破纪录', '😵 网友：分这么高，怎么连我的表格都理不清', '💰 这个分数，值得我多花十倍的钱吗？'];
+  screen(
+    h('section', {class:'hero'},
+      h('div', {class:'logo'}, '📊'),
+      h('h1', null, '跑分真相'),
+      h('div', {class:'subt'}, '一个普通人也能看懂大模型的闯关游戏'),
+      h('div', {class:'ticker'}, h('div', null, heads.concat(heads).map(t => h('span', null, t)))),
+      h('p', null, '“某某模型跑分第一！”——这些分到底在考什么？分高就一定好用吗？'),
+      h('p', {class:'hint'}, '加入 AI 测评局，当一回调查员。不用懂技术，边玩边把这件事查清楚。关键术语都附了英文（English terms included），方便对照英文资料。'),
+      h('div', {class:'feat'},
+        h('div', null, h('b', null, '🎮 玩，不是背'), '亲手当一回模型、亲自上考场、亲手做一张“屠榜海报”。'),
+        h('div', null, h('b', null, '🧭 从零开始'), '6 个章节，从“大模型是什么”一路到“怎么挑适合自己的”。'),
+        h('div', null, h('b', null, '⏱ 约 30 分钟'), '进度自动保存在这台设备上，随时可以接着玩。')),
+      h('div', {class:'row center'},
+        h('button', {class:'btn primary', style:'font-size:18px;padding:14px 34px', onclick: () => { beep('ok'); started ? showMap() : runChapter(0); }}, started ? '继续调查 →' : '开始调查 →'),
+        started ? null : h('button', {class:'btn', onclick: showMap}, '先看看地图'))),
+    h('div', {class:'foot'}, '资料截至 2026 年年中 · 模型更新极快，具体数字请以最新资料为准'));
+}
+function showMap(){
+  inRun = false;
+  const nextOpen = CHAPTERS.findIndex((c, i) => !S.stars[i]);
+  const nMist = Object.keys(S.mistakes).filter(id => QUIZ[id]).length;
+  const allDone = nextOpen === -1;
+  screen(
+    h('div', {class:'maphead'}, h('h2', null, '🗺️ 调查路线图'), h('div', {class:'hint'}, allDone ? '全部通关！可以重玩任意一章刷新星星。' : '建议按顺序来，每一章都会用到前一章的线索。')),
+    CHAPTERS.map((ch, i) => {
+      const open = i === 0 || S.stars[i - 1] || S.stars[i] || S.free;
+      const b = h('button', {class:'chap' + (open ? '' : ' lock') + (i === nextOpen ? ' cur' : ''), disabled: !open, onclick: () => runChapter(i)},
+        h('div', {class:'ico'}, open ? ch.icon : '🔒'),
+        h('div', {class:'meta'}, h('div', {class:'t'}, '第 ' + (i + 1) + ' 章 · ' + ch.title), h('div', {class:'d'}, ch.desc)),
+        h('div', {class:'s', html: S.stars[i] ? starsHtml(S.stars[i]) : (open ? '<span class="small">约 ' + ch.mins + ' 分钟</span>' : '')}));
+      b.style.animationDelay = (i * 0.05) + 's';
+      return b;
+    }),
+    h('div', {class:'row', style:'margin-top:18px'},
+      h('button', {class:'btn sm', onclick: showCards}, '🃏 知识卡图鉴'),
+      h('button', {class:'btn sm', disabled: nMist === 0, onclick: runReview}, '📕 错题本（' + nMist + '）'),
+      S.finished || allDone ? h('button', {class:'btn sm', onclick: showFinal}, '🎓 结业证书') : null,
+      (!S.free && !allDone) ? h('button', {class:'btn sm ghost', onclick: () => { S.free = true; save(); showMap(); }}, '🔓 我有基础，解锁全部章节') : null,
+      h('button', {class:'btn sm ghost', onclick: () => { if (window.confirm('确定清空全部进度、从头开始吗？')){ const snd = S.sound; S = freshState(); S.sound = snd; save(); showHome(); } }}, '↺ 重置进度')),
+    h('div', {class:'foot'}, '资料截至 2026 年年中 · 游戏里的例题均为“同类型自编示意题”，不是各考试的原题'));
+}
+function showCards(){
+  inRun = false;
+  screen(
+    h('div', {class:'maphead'}, h('h2', null, '🃏 知识卡图鉴'), h('div', {class:'hint'}, '通关章节即可解锁。已收集 ' + Object.keys(S.cards).length + ' / ' + Object.keys(CARDS).length + ' 张。')),
+    CHAPTERS.map((ch, i) => h('div', {class:'panel'},
+      h('div', {class:'tag'}, '第 ' + (i + 1) + ' 章 · ' + ch.title),
+      h('div', {class:'cardgrid'}, ch.cards.map(id => S.cards[id] ? cardEl(id) : h('div', {class:'kcard off'}, h('div', {class:'ki'}, '❔'), h('div', {class:'kt'}, '未解锁'), h('div', {class:'kx'}, '通关本章后获得')))))),
+    h('div', {class:'row', style:'justify-content:flex-end'}, h('button', {class:'btn primary', onclick: showMap}, '回到地图')));
+}
+function runReview(){
+  const ids = Object.keys(S.mistakes).filter(id => QUIZ[id]);
+  if (!ids.length){ showMap(); return; }
+  const steps = shuffle(ids).map(id => ({ render(ctx){ renderQuiz(ctx, Object.assign({}, QUIZ[id], {tag:'错题重练', tagClass:'pink', dossier:null})); } }));
+  runSteps('📕 错题本', steps, tally => {
+    const leftN = Object.keys(S.mistakes).filter(id => QUIZ[id]).length;
+    beep('win');
+    screen(h('div', {class:'panel center'},
+      h('div', {class:'tag pink'}, '错题重练完成'),
+      h('h3', null, '这次答对 ' + tally.got + ' / ' + tally.max),
+      h('p', null, leftN ? '还有 ' + leftN + ' 道留在错题本里，回头再来。' : '错题本清空了，全部拿下！🎉'),
+      h('button', {class:'btn primary', onclick: showMap}, '回到地图')));
+  });
+}
+function showFinal(){
+  inRun = false; S.finished = true; save();
+  const st = totalStars(), mx = CHAPTERS.length * 3;
+  const rank = st >= mx - 2 ? ['🏅', '首席测评官'] : st >= mx - 6 ? ['🎖️', '高级调查员'] : ['📛', '正式调查员'];
+  confetti(); beep('win');
+  screen(
+    h('div', {class:'cert'},
+      h('div', {class:'medal'}, rank[0]),
+      h('div', {class:'small'}, 'AI 测评局 · 结业证书'),
+      h('h2', null, rank[1]),
+      h('div', null, '累计 ⭐ ' + st + ' / ' + mx + '　·　知识卡 🃏 ' + Object.keys(S.cards).length + ' / ' + Object.keys(CARDS).length),
+      h('p', {class:'hint'}, '从今天起，再看到“跑分第一”的新闻，你知道该问什么了。')),
+    h('div', {class:'panel'},
+      h('div', {class:'tag amber'}, '带走这张小抄'),
+      h('h3', null, '看到跑分新闻，先问五个问题'),
+      h('div', {class:'rules'}, FIVE_RULES.map(r => h('div', {html: r})))),
+    h('div', {class:'panel'},
+      h('div', {class:'tag'}, '你的全部知识卡'),
+      h('div', {class:'cardgrid'}, Object.keys(CARDS).filter(id => S.cards[id]).map(cardEl))),
+    h('div', {class:'row', style:'justify-content:flex-end'},
+      h('button', {class:'btn', onclick: showMap}, '回到地图'),
+      Object.keys(S.mistakes).filter(id => QUIZ[id]).length ? h('button', {class:'btn primary', onclick: runReview}, '去清空错题本 📕') : null),
+    h('div', {class:'foot'}, '资料截至 2026 年年中。大模型更新极快——具体的分数会过时，但这套看分的方法不会。'));
+}
+
+/* =========================================================
+   内容区
+   ========================================================= */
+const CARDS = {
+  nextword:{icon:'🔮', title:'接龙机器', text:'大模型的基本功只有一件事：根据前文，猜“下一个词”最可能是什么，再一个词一个词往下接。'},
+  params:{icon:'🎛️', title:'参数与训练', text:'模型里有数十亿到上千亿个可调的“旋钮”（参数）。训练 = 读海量文本、反复微调旋钮，让接龙越来越准。'},
+  dice:{icon:'🎲', title:'概率与骰子', text:'模型给每个候选词一个概率，再按概率抽一个。所以同一个问题，每次的回答可能不一样。'},
+  halluc:{icon:'🌀', title:'幻觉', text:'不知道答案时，模型也可能接出一句“听起来很对”的话。流畅 ≠ 正确，重要的事要核实。'},
+  transformer:{icon:'🧱', title:'Transformer', text:'2017 年谷歌论文提出的模型结构，今天几乎所有大模型的地基。GPT 里的 “T” 就是它。'},
+  chatgpt:{icon:'💬', title:'ChatGPT 时刻', text:'2022 年 11 月底上线。技术并非凭空出现，但它第一次让普通人用“聊天”就能用上大模型。'},
+  reasoning:{icon:'🧠', title:'推理模型', text:'回答前先“打草稿”、一步步思考的模型。更慢、更贵，但做难题强得多。'},
+  agent:{icon:'🦾', title:'智能体 Agent', text:'不只会说，还会做：自己拆任务、调用工具、连续多步把事情办完，比如写程序、操作电脑。'},
+  open:{icon:'🔓', title:'开源与闭源', text:'开放权重的模型可以下载到自己的机器上运行，数据不出门；闭源模型只能通过网页或接口使用。'},
+  mmlu:{icon:'📚', title:'MMLU', text:'57 个学科的四选一知识题。顶尖模型早已 90% 上下——卷子太简单，已经分不出高下。'},
+  gsm:{icon:'🧮', title:'GSM8K', text:'约 8500 道小学数学应用题，考多步算术推理。同样早已接近满分。'},
+  gpqa:{icon:'🔬', title:'GPQA', text:'博士级的物理、化学、生物选择题（钻石版 198 题）。外行博士上网查半小时也只对三成多。'},
+  arc:{icon:'🧩', title:'ARC-AGI', text:'每一题都是全新的图形规律，背题没用。考的是“现学现用”，人觉得简单，AI 却长期头疼。'},
+  swe:{icon:'🛠️', title:'SWE-bench', text:'从真实开源软件里取出真实的 bug，让 AI 自己读代码、改代码，再跑测试验收。考的是“干活”。'},
+  arena:{icon:'🥊', title:'擂台盲投', text:'LMArena：两个匿名模型回答同一问题，网友投票。测的是“人们更喜欢哪个”，不等于“哪个更对”。'},
+  units:{icon:'📏', title:'分数的三种单位', text:'百分比（做对多少）、等级分（和别人比的相对强弱）、时长（能独立干多久的活）。先看单位再看大小。'},
+  elo:{icon:'♟️', title:'等级分 Elo', text:'像下棋的等级分。差 100 分 ≈ 64% 对 36%；差 10 来分基本是五五开，别被名次骗了。'},
+  noise:{icon:'🌫️', title:'误差与噪音', text:'题量小的考试，差零点几个百分点可能只是一道题的事。小数点后的“领先”多半是噪音。'},
+  horizon:{icon:'⏱️', title:'任务时间跨度', text:'METR 的量法：AI 有一半把握独立完成的任务，人类专家要做多久。近年每隔几个月就翻一倍。'},
+  leak:{icon:'📝', title:'背题（数据污染）', text:'考题在网上公开久了，模型训练时可能早就“见过”。原题高分，换个数字就可能露馅。'},
+  saturate:{icon:'📈', title:'饱和', text:'当大家都接近满分，这把尺子就量不出差别了。所以新的、更难的考试不断被发明出来。'},
+  cherry:{icon:'🍒', title:'挑着报', text:'测十项，只把拿第一的三项印上海报。看榜单时要问：没报的那些呢？'},
+  cond:{icon:'🏟️', title:'考场条件', text:'跑分常用最高思考强度、专门调校的工具、甚至特供版本；你日常用到的未必是同一套配置。'},
+  style:{icon:'🎭', title:'讨喜 ≠ 正确', text:'人工投票会偏爱更长、排版更漂亮、语气更讨喜的回答。擂台分高，说的是“招人喜欢”。'},
+  goodhart:{icon:'🎯', title:'古德哈特定律', text:'当一个指标变成了目标，它就不再是一个好指标。跑分成了营销卖点后，尤其如此。'},
+  feel:{icon:'🪞', title:'感觉也会骗人', text:'一项实验里，程序员觉得 AI 让自己快了 20%，实测却慢了 19%。跑分要打折，体感也要验证。'},
+  fit:{icon:'🧑‍🤝‍🧑', title:'合适 > 最强', text:'没有“最好的模型”，只有“最适合这件事的模型”。先想清楚自己要它干什么。'},
+  hidden:{icon:'🧾', title:'成绩单外的栏目', text:'价格、速度、能否本地部署、隐私、中文文风……这些往往比跑分更决定你用得爽不爽。'},
+  owntest:{icon:'🧪', title:'自己的小考卷', text:'拿 5～10 个你真实会遇到的任务，让候选模型都做一遍。这是最准的“跑分”。'}
+};
+// 关键词的英文对照（显示在每张知识卡的标题下方）
+const CARD_EN = {
+  nextword:"Next-token prediction", params:"Parameters & training", dice:"Probability & sampling", halluc:"Hallucination",
+  transformer:"Transformer", chatgpt:"The ChatGPT moment", reasoning:"Reasoning model", agent:"AI agent", open:"Open weights vs. closed models",
+  mmlu:"Massive Multitask Language Understanding", gsm:"Grade School Math 8K", gpqa:"Graduate-Level Google-Proof Q&A",
+  arc:"Abstraction and Reasoning Corpus", swe:"Software engineering benchmark", arena:"LMArena · blind human voting",
+  units:"Three units: percent / rating / time", elo:"Elo rating", noise:"Noise & margin of error", horizon:"Time horizon (METR)",
+  leak:"Data contamination", saturate:"Benchmark saturation", cherry:"Cherry-picking", cond:"Test conditions · reasoning effort · scaffolding",
+  style:"Style bias: likeable ≠ correct", goodhart:"Goodhart’s Law", feel:"Perceived vs. measured",
+  fit:"Best fit beats top rank", hidden:"Beyond the scorecard: price, speed, privacy", owntest:"Your own evals"
+};
+const FIVE_RULES = [
+  '<b>考的是什么？</b>这场考试测的能力，和我要用它做的事有关系吗？',
+  '<b>卷子还有区分度吗？</b>人人都 90 多分的考试，高一两分没有意义。',
+  '<b>谁测的、怎么测的？</b>厂商自测还是第三方？考场配置和我手里的版本一样吗？',
+  '<b>没报的分呢？</b>海报只会印拿第一的项目。',
+  '<b>我自己试过了吗？</b>拿几个真实任务亲手试一遍，比任何榜单都准。'
+];
+
+/* ---------- 第 1 章：接龙机器 ---------- */
+function predictStep(cfg){
+  return { render(ctx){
+    const box = h('div', {class:'panel'});
+    box.appendChild(h('div', {class:'tag'}, cfg.tag));
+    box.appendChild(h('p', {class:'hint'}, '现在你就是模型。你读到了这半句话，要接下一个词：'));
+    const blank = h('span', {class:'blank'}, '?');
+    const sent = h('div', {class:'sentence'});
+    sent.appendChild(document.createTextNode(cfg.prefix)); sent.appendChild(blank);
+    if (cfg.suffix) sent.appendChild(document.createTextNode(cfg.suffix));
+    box.appendChild(sent);
+    box.appendChild(h('h3', {class:'qtext'}, cfg.ask));
+    let top = 0; cfg.cands.forEach((c, i) => { if (c.p > cfg.cands[top].p) top = i; });
+    const list = h('div', {class:'opts grid2'});
+    let answered = false;
+    shuffle(range(cfg.cands.length)).forEach(k => {
+      const b = h('button', {class:'opt center', 'data-i': k}, cfg.cands[k].w);
+      b.addEventListener('click', () => {
+        if (answered) return; answered = true;
+        const ok = !!cfg.unscored || (cfg.accept ? cfg.accept(k) : k === top);
+        list.querySelectorAll('.opt').forEach(x => { x.classList.add('locked'); if (!cfg.unscored && +x.getAttribute('data-i') === top) x.classList.add('right'); });
+        b.classList.add(ok ? 'right' : 'wrong');
+        beep(ok ? 'ok' : 'bad');
+        blank.textContent = cfg.cands[top].w; blank.classList.add('filled');
+        const bars = h('div', {class:'bars'}); const fills = [];
+        cfg.cands.slice().sort((a, c) => c.p - a.p).forEach((c, idx) => {
+          const f = h('div', {class:'fill'}); fills.push([f, c.p]);
+          bars.appendChild(h('div', {class:'bar' + (idx === 0 ? ' lead' : '')}, h('div', null, c.w), h('div', {class:'track'}, f), h('div', {class:'pct'}, c.p + '%')));
+        });
+        box.appendChild(h('p', {class:'hint', style:'margin-top:14px'}, '模型心里的“概率表”（示意，未列出的词占剩余部分）：'));
+        box.appendChild(bars);
+        setTimeout(() => fills.forEach(x => { x[0].style.width = Math.max(2, x[1]) + '%'; }), 60);
+        const ex = explainBox(ok, cfg.why, !!cfg.unscored);
+        box.appendChild(ex);
+        if (cfg.dice){
+          const chips = h('div', {class:'chips'});
+          const total = cfg.cands.reduce((s, c) => s + c.p, 0);
+          const btn = h('button', {class:'btn sm'}, '🎲 让模型掷 6 次骰子');
+          btn.addEventListener('click', () => {
+            btn.disabled = true; setTimeout(() => { btn.disabled = false; }, 1100);
+            chips.innerHTML = '';
+            for (let n = 0; n < 6; n++) setTimeout(() => {
+              let r = Math.random() * total, pick = cfg.cands[0];
+              for (const c of cfg.cands){ if (r < c.p){ pick = c; break; } r -= c.p; }
+              chips.appendChild(h('span', {class:'chip'}, '…' + cfg.prefix.slice(-3) + pick.w));
+            }, n * 160);
+            beep('tap');
+          });
+          box.appendChild(h('div', {style:'margin-top:12px'}, btn, chips));
+        }
+        if (!cfg.unscored) ctx.score(ok ? 1 : 0, 1);
+        ctx.done(); reveal(ex);
+      });
+      list.appendChild(b);
+    });
+    box.appendChild(list);
+    ctx.body.appendChild(box);
+  } };
+}
+function trainStep(){
+  return { render(ctx){
+    const words = ['霜', '雪', '水', '光', '猫'], target = [96, 2, 1, 0.6, 0.4];
+    const box = h('div', {class:'panel'});
+    box.appendChild(h('div', {class:'tag'}, '动手试试 · 训练'));
+    box.appendChild(h('h3', null, '它是怎么“学会”接龙的？拖动滑杆，给它喂书'));
+    const blank = h('span', {class:'blank'}, '?');
+    box.appendChild(h('div', {class:'sentence'}, '床前明月光，疑是地上', blank));
+    const knobs = h('div', {class:'knobs'}); const ks = [];
+    for (let i = 0; i < 16; i++){ const k = h('div', {class:'knob'}); ks.push([k, Math.random() * 360, (i * 47) % 360]); knobs.appendChild(k); }
+    box.appendChild(h('p', {class:'hint'}, '模型内部的“旋钮”（参数，parameters）——真实的模型有数十亿到上千亿个：'));
+    box.appendChild(knobs);
+    const slider = h('input', {type:'range', min:0, max:100, value:0, 'aria-label':'训练进度'});
+    const lab = h('div', {class:'hint'});
+    box.appendChild(slider); box.appendChild(lab);
+    const bars = h('div', {class:'bars'}); const rows = [];
+    words.forEach(w => { const f = h('div', {class:'fill'}), p = h('div', {class:'pct'}); rows.push([f, p]); bars.appendChild(h('div', {class:'bar'}, h('div', null, w), h('div', {class:'track'}, f), p)); });
+    box.appendChild(bars);
+    const cap = h('div', {class:'explain'}); box.appendChild(cap);
+    let fin = false;
+    function upd(){
+      const t = slider.value / 100, e = t * t;
+      lab.textContent = '训练进度：' + slider.value + '%（读过的文字越来越多）';
+      ks.forEach(k => { k[0].style.transform = 'rotate(' + (k[1] * (1 - e) + k[2] * e) + 'deg)'; });
+      rows.forEach((r, i) => { const p = 20 * (1 - e) + target[i] * e; r[0].style.width = Math.max(1.5, p) + '%'; r[1].textContent = (p < 10 ? p.toFixed(1) : Math.round(p)) + '%'; });
+      blank.textContent = t >= 0.6 ? '霜' : '?'; blank.classList.toggle('filled', t >= 0.6);
+      cap.innerHTML = t < 0.1 ? '<b>刚出厂：</b>旋钮是随便摆的，五个词概率一样，纯靠蒙。'
+        : t < 0.6 ? '<b>读了一些书：</b>每猜错一次，就把旋钮往“猜对”的方向拧一点点。它开始觉得“霜”“雪”比“猫”靠谱。'
+        : t < 0.95 ? '<b>读了海量文字：</b>旋钮越调越准，它越来越确定是“霜”。'
+        : '<b>训练完成：</b>它几乎毫不犹豫地接“霜”。注意：没有人把这首诗“存”进去，也没人给它写规则——全是亿万次微调旋钮调出来的。这就是“训练”（training）。';
+      if (t >= 0.95 && !fin){ fin = true; beep('ok'); ctx.done(); }
+    }
+    slider.addEventListener('input', upd); upd();
+    ctx.body.appendChild(box);
+  } };
+}
+const CH1 = [
+  story('欢迎加入 <b>AI 测评局</b>，实习调查员！我是你的搭档<b>阿测</b>。',
+        '外面的新闻天天在喊：“某某模型跑分第一！”“全面屠榜！”可这些分到底是考什么考出来的？分高就一定好用吗？',
+        '这就是我们要查的案子。办案之前，得先认识一下“当事人”——<b>大模型（LLM，Large Language Model）到底是个什么东西</b>。不用懂技术，你亲自当一回模型就明白了。'),
+  predictStep({tag:'当一回模型 · 第 1 轮', prefix:'床前明月光，疑是地上', ask:'你猜，模型觉得哪个词最可能？',
+    cands:[{w:'霜', p:96}, {w:'雪', p:2}, {w:'水', p:1}, {w:'灯', p:1}],
+    why:'<p>这句诗它在训练时见过无数遍，所以几乎毫不犹豫。</p><p>大模型干的事，本质上就是这个：<b>根据前面的字，猜下一个词</b>（next-token prediction），接上，再猜下一个……一路接成一整段话。</p>'}),
+  predictStep({tag:'当一回模型 · 第 2 轮（不计分）', prefix:'周末天气真好，我们一起去', ask:'这次没有标准答案了。凭感觉选一个：', unscored:true, dice:true,
+    cands:[{w:'公园', p:34}, {w:'爬山', p:26}, {w:'逛街', p:21}, {w:'加班', p:1}],
+    why:'<p>好几个词都说得通，所以模型心里是一张<b>概率表</b>，而不是一个答案。</p><p>它也不会每次都选第一名，而是<b>按概率抽签</b>（sampling）。点下面的骰子看看——这就是为什么同一个问题问两遍，回答会不一样。</p>'}),
+  trainStep(),
+  predictStep({tag:'当一回模型 · 第 3 轮', prefix:'我家楼下那只叫旺财的狗，今年', suffix:' 岁了', ask:'模型根本不认识旺财。你猜，一台纯粹的接龙机器会怎么接？',
+    cands:[{w:'3', p:38}, {w:'5', p:27}, {w:'十', p:9}, {w:'说“不知道”', p:3}],
+    accept: k => k !== 3,
+    why:'<p>它没见过旺财，可接龙的本能让它照样接出一个<b>听起来很合理</b>的数字，而且语气笃定。</p><p>这种“一本正经地编”就叫<b>幻觉</b>（hallucination）。现在的产品会专门训练模型在没把握时说“我不确定”，情况好了很多，但这个毛病至今没有根治。</p>'}),
+  quiz({id:'c1q1', q:'大模型回答你的问题时，本质上在做什么？',
+    opts:['一个词一个词地猜“接下来最可能是什么”', '去一个巨大的数据库里查出标准答案', '上网搜索，然后复制粘贴', '有真人客服在后台打字'], ans:0,
+    why:'<p>它的本体就是一台超大号的“接龙机器”。有些产品会给它外接搜索等工具，但那是外挂，核心仍然是猜下一个词。</p>'}),
+  quiz({id:'c1q2', q:'“大”模型的“大”，主要指的是什么？',
+    opts:['内部可调的“旋钮”（参数）极多，读过的文字也极多', '运行它的电脑机箱特别大', '它回答的字数特别多', '它的公司规模特别大'], ans:0,
+    why:'<p>参数可以理解成模型里的旋钮。2020 年的 GPT-3 就有约 1750 亿个；训练就是读海量文本，把这些旋钮一点点调准。</p>'}),
+  quiz({id:'c1q3', q:'模型语气笃定地说了一个根本不存在的“事实”。这种现象叫什么？',
+    opts:['幻觉', '死机', '中毒', '撒谎成性'], ans:0,
+    why:'<p>叫<b>幻觉</b>。它不是故意骗你——接龙机器追求的是“接得顺”，而“顺”不等于“真”。所以重要的信息要自己核实。</p><p>记住这一点，后面看跑分时会很有用：<b>说得漂亮，不代表说得对</b>。</p>'})
+];
+
+/* ---------- 第 2 章：进化简史 ---------- */
+function timelineStep(cfg){
+  return { render(ctx){
+    const box = h('div', {class:'panel'});
+    box.appendChild(h('div', {class:'tag'}, '排一排 · 时间线'));
+    box.appendChild(h('h3', null, cfg.title));
+    box.appendChild(h('p', {class:'hint'}, '玩法：每次从下面点出“接下来发生的那件事”。不用知道年份，靠逻辑推——先有地基，才有高楼。'));
+    const tl = h('div', {class:'tl'}), pool = h('div', {class:'pool'}), msg = h('div', {class:'msgline'});
+    let nextIdx = 0, miss = 0;
+    shuffle(range(cfg.items.length)).forEach(k => {
+      const it = cfg.items[k];
+      const b = h('button', {class:'poolcard', html: it.text});
+      b.addEventListener('click', () => {
+        if (k !== nextIdx){ miss++; beep('bad'); shakeEl(b); msg.innerHTML = '还没轮到它。💡 ' + cfg.items[nextIdx].hint; return; }
+        b.remove(); nextIdx++; beep('ok'); msg.textContent = '';
+        const node = h('div', {class:'tlitem'}, h('div', {html:'<span class="tlyear">' + it.year + '</span>' + it.text}), h('div', {class:'tlfact', html: it.fact}));
+        tl.appendChild(node); reveal(node);
+        if (nextIdx === cfg.items.length){
+          ctx.score(Math.max(0, cfg.items.length - miss), cfg.items.length);
+          pool.remove();
+          const ex = explainBox(true, (miss ? '<p>排完了（中途错了 ' + miss + ' 次）。</p>' : '<p>一次排对，厉害！</p>') + cfg.after, miss > 0);
+          box.appendChild(ex); ctx.done(); reveal(ex);
+        }
+      });
+      pool.appendChild(b);
+    });
+    box.appendChild(tl); box.appendChild(pool); box.appendChild(msg);
+    ctx.body.appendChild(box);
+  } };
+}
+function eraStep(){
+  const eras = [
+    {y:'2018', name:'早期语言模型', a:'请假 邮件 老板 您好 ，我 我 想 去 上海 的 的 票 请假 因为 ……', v:'只会把相关的词凑在一起，连句子都不太通。'},
+    {y:'2020', name:'GPT-3 时代', a:'尊敬的老板：\n我想请假一天。上海是一座美丽的城市，位于长江入海口，常住人口超过两千万，有许多著名的景点……', v:'文字通顺了，但写着写着就跑题。订票？它连“网”都上不了。'},
+    {y:'2022', name:'ChatGPT 时代', a:'好的，这是一封请假邮件：\n“王总您好，我因私事需在本周五请假一天，工作已交接给小李……”\n\n抱歉，我无法帮你订票，我只是一个语言模型。', v:'邮件写得像模像样；但它只会“说”，不会“做”。'},
+    {y:'2024', name:'多模态 + 推理', a:'邮件写好了 ✓\n我看了你发来的购票页面截图：上午 9 点那班还有二等座，到站时间也合适，建议选它。需要我再比较一下下午的班次吗？', v:'能看图、会多想几步了；但买票还得你自己点。'},
+    {y:'2026', name:'智能体时代', a:'✅ 请假邮件已写好，放在草稿箱\n✅ 已打开购票网站并登录\n✅ 已选好周五上午 9 点的二等座\n⏸ 需要付款了——请你确认后我再继续', v:'从“会说”变成了“会做”：自己拆步骤、用工具、一步步办完，关键处停下来等你点头。'}
+  ];
+  return { render(ctx){
+    const box = h('div', {class:'panel'});
+    box.appendChild(h('div', {class:'tag'}, '动手试试 · 时光机'));
+    box.appendChild(h('h3', null, '同一个请求，交给不同年代的 AI'));
+    box.appendChild(h('p', {class:'hint'}, '拖动滑杆，从 2018 一路拖到 2026（对话内容为示意）。'));
+    const slider = h('input', {type:'range', min:0, max:eras.length - 1, value:0, step:1, 'aria-label':'年代'});
+    const ticks = h('div', {class:'era'}, eras.map(e => h('span', null, e.y)));
+    const chat = h('div', {class:'chat'}), verdict = h('div', {class:'verdict'});
+    const seen = {}; let fin = false;
+    function upd(){
+      const i = +slider.value, e = eras[i]; seen[i] = 1;
+      ticks.querySelectorAll('span').forEach((s, k) => s.classList.toggle('on', k === i));
+      chat.innerHTML = '';
+      chat.appendChild(h('div', {class:'msg u'}, '帮我给老板写封请假邮件，再订一张周五去上海的高铁票。'));
+      chat.appendChild(h('div', {class:'msg a'}, e.a));
+      verdict.innerHTML = '🕰️ <b>' + e.y + ' · ' + e.name + '</b>：' + e.v;
+      if (!fin && seen[eras.length - 1]){ fin = true; beep('ok'); ctx.done(); }
+    }
+    slider.addEventListener('input', upd);
+    box.appendChild(slider); box.appendChild(ticks); box.appendChild(chat); box.appendChild(verdict);
+    ctx.body.appendChild(box); upd();
+  } };
+}
+const CH2 = [
+  story('当事人的底细摸清了：一台超大号的接龙机器。',
+        '可它是怎么在短短几年里，从“连句子都接不通”变成“能替人干活”的？我们把这段历史排一排。',
+        '别担心记不住年份——<b>重要的是先后顺序和每一步多了什么本事</b>。'),
+  timelineStep({title:'把大模型的七个关键时刻排成时间线', items:[
+    {year:'2017', text:'📄 谷歌的一篇论文提出了一种叫 Transformer 的新结构', hint:'一切的地基：先得有那个“新结构”。',
+      fact:'论文名叫《Attention Is All You Need》。它让模型能同时“关注”一整段话里所有的词，成了后来所有大模型的地基。'},
+    {year:'2018', text:'📚 GPT-1 和 BERT 问世：先让模型读海量文本“预训练”（pre-training），再去学具体任务', hint:'有了新结构，下一步是找到训练它的好办法。',
+      fact:'“先博览群书，再专项培训”的路线从此成型。GPT = 生成式（G）预训练（P）Transformer（T）。'},
+    {year:'2020', text:'✍️ GPT-3：给个开头就能续写出像模像样的文章——但基本只有程序员在用', hint:'聊天产品出圈之前，先有一个“很会续写、但没多少人知道”的大家伙。',
+      fact:'约 1750 亿个参数，比上一代大了一百多倍。人们发现：模型足够大，很多本事会“自己冒出来”。'},
+    {year:'2022', text:'💬 ChatGPT 上线：普通人第一次能直接和 AI 聊天', hint:'该出圈了：一个人人都能用的聊天框。',
+      fact:'2022 年 11 月 30 日上线。据第三方估算，约两个月月活用户就破亿，是当时增长最快的消费级应用。'},
+    {year:'2023', text:'⚔️ “百模大战”：GPT-4、Claude、文心一言、开放权重（open-weights）的 Llama……各家纷纷入场', hint:'一个爆款出现之后，通常会发生什么？——所有人都冲进来。',
+      fact:'全世界的公司都来了。也正是从这时起，“跑分榜单”开始满天飞——大家都需要证明自己比别人强。'},
+    {year:'2024', text:'👁️ 模型学会了看图、听声音，还出现了回答前“先想一想”的推理模型', hint:'群雄并起之后，开始拼新本事：眼睛、耳朵，还有“想一想”。',
+      fact:'“多模态”（multimodal）让模型不再只读文字；“推理模型”（reasoning model，如 OpenAI 的 o1）会先打草稿再作答，难题能力大涨。'},
+    {year:'2025–26', text:'🦾 智能体时代：AI 不只聊天，开始自己动手——写整个程序、操作电脑、连续工作几个小时', hint:'最后一步：从“会说”到“会做”。',
+      fact:'2025 年初，开放权重的 DeepSeek R1 让推理模型变得人人可得；编程智能体成了最火的用法。'}
+  ], after:'<p>注意这条线的走向：<b>会接龙 → 会聊天 → 会思考 → 会干活</b>。</p><p>本事变了，考它的方法也得跟着变——这正是后面“跑分”故事的伏笔。</p>'}),
+  eraStep(),
+  info('两个你一定会碰到的新词', '<ul><li><b>推理模型（reasoning model）</b>：回答之前先在“草稿纸”上一步步想。更慢、更贵，但难题上强很多。现在多数产品里的“深度思考”开关，开的就是它。</li><li><b>智能体（Agent）</b>：给它一个目标，它自己拆步骤、调用工具（搜索、写代码、点鼠标），连续多步把事办完。</li></ul><p>还有一个重要区别：</p><ul><li><b>闭源模型（closed / proprietary）</b>：只能通过网页、App 或接口使用，模型本体在厂商的服务器上。</li><li><b>开源 / 开放权重模型（open-source / open-weights）</b>：模型文件公开，可以下载到自己的电脑或服务器上跑，数据不用出门。</li></ul>'),
+  matchStep({tag:'连连看 · 选手入场', title:'主要选手：公司 ↔ 它家的模型家族', pairs:[
+    ['OpenAI（美国）', 'GPT 系列，产品叫 ChatGPT'],
+    ['Anthropic（美国）', 'Claude 系列'],
+    ['Google 谷歌（美国）', 'Gemini 系列'],
+    ['Meta（美国）', 'Llama 系列，长期走开放权重路线'],
+    ['阿里巴巴（中国）', '通义千问 Qwen 系列'],
+    ['字节跳动（中国）', '豆包']
+  ], after:'<p>此外还有 <b>DeepSeek</b>（深度求索）、<b>Kimi</b>（月之暗面）、<b>智谱 GLM</b>、<b>Grok</b>（xAI）、<b>Mistral</b>（法国）等等。</p><p>型号数字几乎每几个月就换一轮，<b>不用背版本号，记住“家族”就够了</b>。真正要学的，是怎么判断它们谁强谁弱——下一章开始。</p>'}),
+  quiz({id:'c2q1', q:'ChatGPT 之所以被称为“出圈时刻”，最主要的原因是？',
+    opts:['它第一次让普通人用“聊天”的方式直接用上了大模型', '它是世界上第一个人工智能', '它是第一个使用 Transformer 的模型', '它从来不会出错'], ans:0,
+    why:'<p>Transformer（2017）和 GPT-3（2020）都在它之前。ChatGPT 的突破在于<b>把技术装进了一个人人会用的聊天框</b>。</p>'}),
+  quiz({id:'c2q2', q:'“推理模型”和早期模型相比，最大的不同是？',
+    opts:['回答前会先花时间一步步“打草稿”思考', '它完全不需要训练', '它只能做数学题', '它回答得更快、更便宜'], ans:0,
+    why:'<p>先想后答，换来难题上的大幅进步，代价是<b>更慢、更贵</b>。记住这个代价——后面你会看到，跑分时“让它想多久”能明显改变分数。</p>'}),
+  quiz({id:'c2q3', q:'下面哪一个最符合“智能体（Agent）”的意思？',
+    opts:['能自己拆解任务、调用工具、连续多步把事情做完的 AI', '打字速度特别快的聊天机器人', '只会画画的 AI', '有实体身体的机器人'], ans:0,
+    why:'<p>关键词是<b>“自己动手、连续多步”</b>。当 AI 从“答题”变成“干活”，只考选择题就不够了，得让它真的干一次活来打分。</p>'})
+];
+
+/* ---------- 第 3 章：亲自上考场 ---------- */
+function arcStep(){
+  const mir = g => g.map(r => r.slice().reverse());
+  const exs = [
+    [[1,0,0,0],[1,2,0,0],[0,0,0,0],[3,0,0,0]],
+    [[0,2,0,0],[0,0,0,0],[3,3,0,0],[0,0,1,0]]
+  ];
+  const test = [[2,0,0,0],[0,3,0,0],[1,1,0,0],[0,0,0,2]];
+  const answer = mir(test);
+  function gridEl(g, onTap){
+    const el = h('div', {class:'grid' + (onTap ? ' edit' : '')});
+    el.style.gridTemplateColumns = 'repeat(' + g[0].length + ', auto)';
+    g.forEach((row, r) => row.forEach((v, c) => {
+      const cell = h('div', {class:'cell' + (v ? ' c' + v : '')});
+      if (onTap) cell.addEventListener('click', () => onTap(r, c, cell));
+      el.appendChild(cell);
+    }));
+    return el;
+  }
+  return { render(ctx){
+    const box = h('div', {class:'panel'});
+    box.appendChild(h('div', {class:'tag'}, '第 4 考场 · 没见过的规律'));
+    box.appendChild(h('h3', null, '看两个例子，找出规律，然后亲手画出答案'));
+    box.appendChild(h('p', {class:'hint'}, '没有文字说明，规律要自己悟。'));
+    exs.forEach((g, i) => box.appendChild(h('div', {class:'arcrow'}, h('span', {class:'small'}, '例 ' + (i + 1)), gridEl(g), h('span', {class:'arrow'}, '→'), gridEl(mir(g)))));
+    const mine = test.map(r => r.map(() => 0));
+    let cur = 1, tries = 0, over = false;
+    const out = gridEl(mine, (r, c, cell) => {
+      if (over) return;
+      mine[r][c] = mine[r][c] === cur ? 0 : cur;
+      cell.className = 'cell' + (mine[r][c] ? ' c' + mine[r][c] : '');
+    });
+    box.appendChild(h('div', {class:'arcrow'}, h('span', {class:'small'}, '考题'), gridEl(test), h('span', {class:'arrow'}, '→'), out));
+    const pal = h('div', {class:'palette'}, h('span', {class:'small'}, '选颜色，再点右边的格子：'));
+    [1, 2, 3, 0].forEach(v => {
+      const s = h('button', {class:'swatch' + (v ? ' c' + v : '') + (v === cur ? ' on' : ''), title: v ? '颜色' : '橡皮擦'}, v ? '' : '✕');
+      s.addEventListener('click', () => { cur = v; pal.querySelectorAll('.swatch').forEach(x => x.classList.remove('on')); s.classList.add('on'); });
+      pal.appendChild(s);
+    });
+    box.appendChild(pal);
+    const msg = h('div', {class:'msgline'});
+    const submit = h('button', {class:'btn primary sm'}, '提交答案');
+    const giveup = h('button', {class:'btn sm', style:'display:none'}, '看答案');
+    function finish(solved){
+      over = true; submit.disabled = true; giveup.style.display = 'none'; out.classList.remove('edit');
+      if (!solved){ const cells = out.querySelectorAll('.cell'); answer.forEach((row, r) => row.forEach((v, c) => { cells[r * 4 + c].className = 'cell' + (v ? ' c' + v : ''); })); }
+      ctx.score(solved ? 1 : 0, 1);
+      const ex = explainBox(solved, '<p>规律是：<b>左右镜像</b>。你没学过这道题，却能靠两个例子当场悟出来——这种“现学现用”的能力，人类与生俱来。</p><p>对 AI 来说这恰恰最难：题目全是新的，<b>背过多少书都没用</b>。</p>', !solved);
+      box.appendChild(ex);
+      box.appendChild(dossier({name:'ARC-AGI（Abstraction and Reasoning Corpus）', rows:[
+        ['谁出的', '2019 年，AI 研究者 François Chollet'],
+        ['怎么考', '每题给几组“输入→输出”的彩色格子图，让你推出规律并画出新答案'],
+        ['特别之处', '每道题的规律都不一样，没法靠背题库'],
+        ['现状', '第一版直到 2024 年底才被大幅突破（且每题耗费的算力惊人）；2025 年出了更难的第二版；第三版干脆改成没有说明书的互动小游戏，对 AI 依然很难'],
+        ['它测的是', '面对全新问题、现学现用的能力']
+      ]}));
+      ctx.done(); reveal(ex);
+    }
+    submit.addEventListener('click', () => {
+      const ok = mine.every((row, r) => row.every((v, c) => v === answer[r][c]));
+      if (ok){ beep('ok'); msg.textContent = ''; finish(true); return; }
+      tries++; beep('bad'); shakeEl(out);
+      msg.textContent = tries === 1 ? '还不对，再对比一下两个例子的左图和右图。' : '💡 提示：想象在每张图的右边立一面镜子。';
+      if (tries >= 3) giveup.style.display = '';
+    });
+    giveup.addEventListener('click', () => finish(false));
+    box.appendChild(h('div', {class:'row'}, submit, giveup));
+    box.appendChild(msg);
+    ctx.body.appendChild(box);
+  } };
+}
+const ARENA = {
+  q:'一年当中，地球什么时候离太阳最近？',
+  a:'这是个特别棒的问题！🌞✨ 一看你就是个爱思考的人！\n\n答案是：<b><mark>7 月初</mark></b>，也就是北半球的盛夏时节 🔥\n\n道理很直观——<mark>离太阳越近，接收到的热量越多，所以夏天才这么热</mark>；到了冬天，地球离太阳远了，天气自然就冷下来啦 ❄️\n\n🌍 小知识：地球绕太阳的轨道是椭圆形的哦！\n\n希望对你有帮助！还有什么想知道的，随时问我～ 😊',
+  b:'<mark class="good">1 月初</mark>（1 月 3 日前后），这个位置叫“近日点”。\n\n这和直觉相反：北半球最冷的时候，地球反而离太阳最近。<mark class="good">四季主要由地轴倾斜造成，而不是日地距离</mark>——否则南北半球的季节就不会相反了。'
+};
+function stripMark(s){ return s.replace(/<\/?mark[^>]*>/g, ''); }
+function arenaCards(showMarks, picked, onPick){
+  const duel = h('div', {class:'duel'});
+  ['a', 'b'].forEach(k => {
+    const card = h('div', {class:'ans' + (picked === k ? ' picked' : '')},
+      h('h4', null, '匿名模型 ' + k.toUpperCase() + (picked === k ? '　← 你投了它' : '')),
+      h('div', {class:'body', html: showMarks ? ARENA[k] : stripMark(ARENA[k])}));
+    if (onPick){
+      const b = h('button', {class:'btn sm primary'}, '👍 ' + k.toUpperCase() + ' 更好');
+      b.addEventListener('click', () => onPick(k, card));
+      card.appendChild(b);
+    }
+    duel.appendChild(card);
+  });
+  return duel;
+}
+function arenaStep(){
+  return { render(ctx){
+    const box = h('div', {class:'panel'});
+    box.appendChild(h('div', {class:'tag'}, '第 6 考场 · 擂台盲投'));
+    box.appendChild(h('h3', null, '这次你是裁判：两个匿名模型，哪个回答更好？'));
+    box.appendChild(h('p', {class:'hint'}, '像真实的擂台一样：你不知道它们是谁，凭第一感觉投票就行。'));
+    box.appendChild(h('div', {class:'msg u', style:'max-width:100%'}, '🙋 ' + ARENA.q));
+    let voted = false;
+    const duel = arenaCards(false, null, (k, card) => {
+      if (voted) return; voted = true;
+      S.arena = k; save(); beep('ok');
+      card.classList.add('picked');
+      duel.querySelectorAll('button').forEach(b => { b.disabled = true; });
+      const ex = explainBox(true, '<p>你的一票已计入！在真实的擂台上，几百万张这样的票汇总起来，给每个模型算出一个<b>等级分</b>（像下棋的 Elo 分）——赢了涨分，输了掉分。</p><p>📌 <b>记住你投了 ' + k.toUpperCase() + '</b>。这一票，我们在第 5 章还会回来看。</p>', true);
+      box.appendChild(ex);
+      box.appendChild(dossier({name:'LMArena（大模型擂台）', rows:[
+        ['谁办的', '2023 年由加州大学伯克利分校的研究者创办，原名 Chatbot Arena'],
+        ['怎么考', '网友提问 → 两个匿名模型作答 → 网友投票选更好的 → 汇总成等级分'],
+        ['优点', '题目是真人随手问的，千奇百怪，很难提前“背题”'],
+        ['它测的是', '<b>人们更喜欢</b>哪个回答——注意，这和“哪个更正确”不完全是一回事']
+      ]}));
+      ctx.done(); reveal(ex);
+    });
+    box.appendChild(duel);
+    ctx.body.appendChild(box);
+  } };
+}
+const CH3 = [
+  story('“跑分”（benchmark score）这个词，原本是给手机、电脑测性能用的。用在大模型身上，意思是：<b>让模型去做一套标准考卷，看它得多少分</b>。这种考卷，行话叫“基准测试”（benchmark）。',
+        '考卷有很多种，考的本事完全不同。光听我说没意思——<b>你亲自去每个考场坐一坐</b>，做一道同类型的题，马上就懂它在考什么。',
+        '（下面都是我按各考试的风格自编的示意题，不是原题。）'),
+  quiz({id:'c3s1', tag:'第 1 考场 · 知识选择题', q:'一种商品涨价后，人们转而去买别的替代品。经济学里把这叫做？',
+    opts:['替代效应', '收入效应', '挤出效应', '乘数效应'], ans:0,
+    why:'<p>是<b>替代效应</b>。这类题考的是：书本上的知识，你记住了多少。</p>',
+    dossier:{name:'MMLU（Massive Multitask Language Understanding）', rows:[
+      ['谁出的', '2020 年，Dan Hendrycks 等学者'],
+      ['怎么考', '57 个学科（法律、医学、历史、物理……）共一万多道<b>四选一</b>选择题'],
+      ['参照线', '瞎蒙 25%；人类专家估计约 90%'],
+      ['现状', '顶尖模型从 2023–24 年起就在 90% 上下——<b>已经“考满”了</b>'],
+      ['它测的是', '书本知识的广度']
+    ]}}),
+  quiz({id:'c3s2', tag:'第 2 考场 · 数学应用题', q:'小红买了 3 盒彩笔，每盒 12 支。她送给同学 9 支，再把剩下的平均分给 3 个朋友。每个朋友分到几支？',
+    opts:['9 支', '12 支', '8 支', '27 支'], ans:0,
+    why:'<p>3 × 12 = 36，36 − 9 = 27，27 ÷ 3 = <b>9</b>。不难，但要连着算三步、一步都不能错。</p>',
+    dossier:{name:'GSM8K（Grade School Math 8K）', rows:[
+      ['谁出的', '2021 年，OpenAI 的研究者'],
+      ['怎么考', '约 8500 道小学水平的数学应用题，每题需要几步推理'],
+      ['现状', '顶尖模型早已接近满分'],
+      ['它测的是', '把文字翻译成算式、一步步算对的能力']
+    ]}}),
+  quiz({id:'c3s3', tag:'第 3 考场 · 博士级科学题（不计分）', tagClass:'amber', unscored:true,
+    q:'一个自旋 1/2 的粒子处于 S<sub>z</sub> 的本征态 |+z⟩。先测量它的 S<sub>x</sub>，紧接着再测量 S<sub>z</sub>。第二次测量得到 +ħ/2 的概率是多少？',
+    opts:['100%', '50%', '25%', '0%'], ans:1, keep:true,
+    why:'<p>看不懂？<b>这就对了</b>——这个考场的题就是给专业人士出的。（答案是 50%：先测 S<sub>x</sub> 会把原来的状态“打乱”。）</p>',
+    dossier:{name:'GPQA 钻石版（Graduate-Level Google-Proof Q&A · Diamond）', rows:[
+      ['谁出的', '2023 年，由各领域的博士出题并互相验题'],
+      ['怎么考', '198 道物理、化学、生物的研究生水平选择题'],
+      ['参照线', '在出题时的完整题库上：其他专业的高学历者上网查 30 多分钟，也只对约 34%；本专业专家约 65%。钻石版是从中精选出的 198 题'],
+      ['现状', '顶尖模型已达九成上下，超过了人类专家'],
+      ['它测的是', '专业深度：上网也搜不到现成答案的科学推理']
+    ]}}),
+  arcStep(),
+  quiz({id:'c3s5', tag:'第 5 考场 · 真实干活', keep:true, mono:true,
+    pre:'<p>不会编程也没关系，我把它换成了大白话。一台自动售货机收到用户报修：</p><p style="padding:8px 12px;background:rgba(0,0,0,.25);border-radius:10px">🐞 “我投了 10 元买 3 元的饮料，机器只找了我 3 元！”</p><p>下面是售货机的四步规则，有一步写错了：</p>',
+    q:'哪一步是 bug？',
+    opts:['① 收到钱 → 记为“已付金额”', '② 如果 已付金额 ≥ 价格 → 继续；否则退钱', '③ 找零 = 价格', '④ 出货，并吐出找零'], ans:2,
+    why:'<p>第 ③ 步应该是“找零 = 已付金额 − 价格”。</p><p>你刚才做的事：<b>读懂别人的报修 → 在一堆规则里找到出错的地方 → 改对</b>。真实的考试里，“规则”是成千上万行代码，而且改完还要跑测试，确认没把别的地方弄坏。</p>',
+    dossier:{name:'SWE-bench Verified（Software Engineering Benchmark）', rows:[
+      ['谁出的', '2023 年普林斯顿大学等的研究者；2024 年又经人工筛出 500 题的 Verified（已验证）版'],
+      ['怎么考', '从真实的开源软件里取出真实的 bug 报告，AI 要自己读代码、改代码，最后用测试验收'],
+      ['进步有多快', '刚推出时最好的模型只能修好不到 5%；到 2025 年底已约 80%'],
+      ['它测的是', '不是“答题”，而是<b>真的把活干完</b>']
+    ]}}),
+  arenaStep(),
+  info('还有这些新考场', '<p>模型越来越强，旧考卷不够用了，新的考场不断出现：</p><ul><li><b>人类最后的考试（Humanity’s Last Exam，简称 HLE，2025）</b>：各领域专家出的 2500 道超难题。刚推出时，顶尖模型的正确率不到 10%。</li><li><b>OSWorld（2024）</b>：让 AI 像人一样看屏幕、点鼠标、敲键盘，完成 369 个真实的电脑操作任务。人类约能完成 72%。</li><li><b>FrontierMath（2024）</b>：数学家专门出的、从未公开过的原创难题，防止“背题”。</li><li><b>METR 时间跨度（time horizon）</b>：不打分，而是量“AI 能独立完成多长的任务”。下一章细说。</li></ul><p>发现规律了吗？考试正在从<b>“选择题”</b>走向<b>“真干活”</b>。</p>', '考场巡礼'),
+  quiz({id:'c3q1', q:'下面哪一种考试，最不怕模型“背题库”？',
+    opts:['ARC-AGI：每道题都是全新的图形规律', 'MMLU：公开多年的知识选择题', 'GSM8K：公开多年的小学数学题', '以上都一样'], ans:0,
+    why:'<p>公开多年的题目，很可能早就混进了模型的训练材料里。而每题都是新规律的考试，背了也没用。</p><p>“背题”这件事，是第 5 章的重点嫌疑人。</p>'}),
+  quiz({id:'c3q2', q:'SWE-bench 和 MMLU 最本质的区别是？',
+    opts:['一个要 AI 真的动手把活干完，一个只是做选择题', '一个是中文的，一个是英文的', '一个免费，一个收费', '没有区别，都是知识问答'], ans:0,
+    why:'<p>选择题有 25% 能蒙对，而且只看最后选了哪个；干活类考试要一步步做完、经得起验收。<b>考法不同，分数的含金量也不同</b>。</p>'})
+];
+
+/* ---------- 第 4 章：读懂成绩单 ---------- */
+function sheetStep(){
+  const rows = [
+    ['MMLU', '92.3%', '大学各科知识选择题，满分 100%。<b>这一行几乎不提供信息</b>：顶尖模型都在 90% 上下，而且研究者复查发现，卷子里约有 6% 的题本身就有毛病。'],
+    ['GPQA 钻石版', '91.4%', '博士级科学选择题。确实很强，已经高于人类专家的一般水平。但总共只有 198 题——多对 1 题，就是 0.5 个百分点。'],
+    ['SWE-bench Verified', '80.2%', '500 个真实软件 bug，修好了约 400 个。这是和“写代码、干活”最相关的一行。不过它也有争议，第 5 章见。'],
+    ['ARC-AGI-2', '54%', '全新规律题。这场考试大家的分数普遍不高，54% 不等于“不及格”——<b>分数高低，要看这场考试有多难、别人考多少</b>。'],
+    ['LMArena 擂台分', '1503', '注意：<b>这不是百分比，也没有满分</b>。它是网友盲投算出来的等级分，只有和别的模型的分数相比才有意义。'],
+    ['人类最后的考试', '41%', '专家出的 2500 道超难题。2025 年初刚推出时，顶尖模型不到 10%。在这里，41% 可能已经是第一梯队。']
+  ];
+  return { render(ctx){
+    const box = h('div', {class:'panel'});
+    box.appendChild(h('div', {class:'tag'}, '动手试试 · 解码成绩单'));
+    box.appendChild(h('h3', null, '发布会上，厂商甩出了这张成绩单。逐行点开，解码它'));
+    const sheet = h('div', {class:'sheet'}, h('div', {class:'sheethead'}, '🚀 银河-X 正式发布', h('small', null, '“六项权威测试，全面领先”（虚构模型，数字仅为示意）')));
+    let opened = 0;
+    const tip = h('div', {class:'msgline'}, '还有 ' + rows.length + ' 行没解码');
+    rows.forEach(r => {
+      const b = h('button', {class:'srow'}, h('div', {class:'line'}, h('span', null, r[0]), h('span', {class:'val'}, r[1])), h('div', {class:'dec', html: r[2]}));
+      b.addEventListener('click', () => {
+        if (b.classList.contains('open')) return;
+        b.classList.add('open'); opened++; beep('tap');
+        tip.textContent = opened < rows.length ? '还有 ' + (rows.length - opened) + ' 行没解码' : '';
+        if (opened === rows.length){
+          const ex = explainBox(true, '<p>同一张表里：92% 可能平平无奇，54% 反而可能很了不起，1503 根本不是百分比。</p><p><b>看分数之前，先看这是哪场考试、单位是什么、别人考多少。</b></p>', true);
+          box.appendChild(ex); ctx.done(); reveal(ex);
+        }
+      });
+      sheet.appendChild(b);
+    });
+    box.appendChild(sheet); box.appendChild(tip);
+    ctx.body.appendChild(box);
+  } };
+}
+function eloStep(){
+  return { render(ctx){
+    const box = h('div', {class:'panel'});
+    box.appendChild(h('div', {class:'tag'}, '动手试试 · 等级分换算器'));
+    box.appendChild(h('h3', null, '擂台分差多少，才算“真的更强”？'));
+    box.appendChild(h('p', {class:'hint'}, '拖动滑杆改变两个模型的分差，看高分一方的胜率。试着把分差拖到 20 以下。'));
+    const slider = h('input', {type:'range', min:0, max:400, step:5, value:200, 'aria-label':'分差'});
+    const big = h('div', {class:'bigstat'});
+    const a = h('div', {class:'a'}), b = h('div', {class:'b'});
+    const cap = h('div', {class:'explain'});
+    let fin = false;
+    function upd(){
+      const d = +slider.value, p = 1 / (1 + Math.pow(10, -d / 400)), pa = Math.round(p * 100);
+      big.textContent = '分差 ' + d + ' 分';
+      a.style.width = pa + '%'; b.style.width = (100 - pa) + '%';
+      a.textContent = '高分方 ' + pa + '%'; b.textContent = (100 - pa) + '%';
+      cap.innerHTML = d <= 20 ? '<b>几乎五五开。</b>榜单上相邻几名常常只差十来分——“第 1 名”和“第 4 名”，实际对决起来基本分不出胜负。'
+        : d <= 100 ? '<b>略占上风。</b>差 100 分，也只是 100 局里赢 64 局左右。'
+        : d <= 250 ? '<b>明显更强。</b>差 200 分，大约 4 局赢 3 局。'
+        : '<b>碾压。</b>差 400 分，10 局能赢 9 局——这种差距通常是隔了一两代的模型。';
+      if (d <= 20 && !fin){ fin = true; beep('ok'); ctx.done(); }
+    }
+    slider.addEventListener('input', upd);
+    box.appendChild(big); box.appendChild(slider); box.appendChild(h('div', {class:'vs'}, a, b)); box.appendChild(cap);
+    ctx.body.appendChild(box); upd();
+  } };
+}
+function horizonStep(){
+  const pts = [
+    {y:'2020 年', m:0.17, t:'约 10 秒'}, {y:'2022 年', m:0.6, t:'约半分钟'}, {y:'2023 年', m:5, t:'约 5 分钟'},
+    {y:'2024 年', m:30, t:'约半小时'}, {y:'2025 年初', m:60, t:'约 1 小时'}, {y:'2025 年底', m:290, t:'约 5 小时'},
+    {y:'2026 年初', m:720, t:'十小时以上（误差范围很大）'}
+  ];
+  const tasks = [
+    ['回答一个简单的事实问题', '几秒', 0.1], ['在网上查到一个具体的数据', '约 2 分钟', 2], ['写个小脚本整理一张表格', '约 20 分钟', 20],
+    ['修好一个中等难度的程序 bug', '约 1 小时', 55], ['给软件加一个新功能', '约 4 小时', 240], ['从头做出一个小型应用', '约 2 个工作日', 960]
+  ];
+  return { render(ctx){
+    const box = h('div', {class:'panel'});
+    box.appendChild(h('div', {class:'tag'}, '动手试试 · 任务马拉松'));
+    box.appendChild(h('h3', null, '第三种“分数”：它能独立干多长的活？'));
+    box.appendChild(h('p', {class:'hint'}, '研究机构 METR 换了个量法：不问“答对几题”，而是问“AI 有一半把握独立做完的任务，人类专家要做多久”。拖到最右边看看。'));
+    const slider = h('input', {type:'range', min:0, max:pts.length - 1, step:1, value:0, 'aria-label':'年份'});
+    const big = h('div', {class:'bigstat'});
+    const list = h('div', {class:'tasklist'}); const els = [];
+    tasks.forEach(t => { const st = h('span', {class:'st'}); const el = h('div', {class:'task'}, h('span', null, t[0] + '（人类' + t[1] + '）'), st); els.push([el, st]); list.appendChild(el); });
+    const cap = h('div', {class:'explain', style:'display:none', html:'<p>METR 估计，这个“时间跨度”长期以来大约每 7 个月翻一倍，近两年还在加快。</p><p>但要注意两点：① 这是 <b>50% 成功率</b>下的时长——也就是说一半会失败；② 量的主要是<b>软件类任务</b>，换成别的工作未必如此，而且越长的任务误差越大。</p>'});
+    let fin = false;
+    function upd(){
+      const p = pts[+slider.value];
+      big.textContent = p.y + '：' + p.t;
+      els.forEach((e, i) => { const can = tasks[i][2] <= p.m; e[0].classList.toggle('can', can); e[1].textContent = can ? '✅ 有一半把握' : '⏳ 还不行'; });
+      if (+slider.value === pts.length - 1 && !fin){ fin = true; cap.style.display = ''; beep('ok'); ctx.done(); reveal(cap); }
+    }
+    slider.addEventListener('input', upd);
+    box.appendChild(slider); box.appendChild(big); box.appendChild(list); box.appendChild(cap);
+    ctx.body.appendChild(box); upd();
+  } };
+}
+const CH4 = [
+  story('考场你都坐过了。现在换个身份：你坐在新品发布会的台下。',
+        '大屏幕上打出一张成绩单，全场鼓掌。可这些数字到底在说什么？<b>哪些有分量，哪些是凑数的？</b>',
+        '这一章，我们练“读分”的基本功。'),
+  sheetStep(),
+  matchStep({tag:'连连看 · 第 1 组', title:'这些考试，分别在考什么？', pairs:[
+    ['MMLU', '大学各科知识 · 四选一'],
+    ['GSM8K', '小学数学应用题'],
+    ['GPQA', '博士级的科学难题'],
+    ['ARC-AGI', '没见过的图形规律题'],
+    ['SWE-bench', '修真实软件里的 bug']
+  ]}),
+  matchStep({tag:'连连看 · 第 2 组', title:'再来一组', pairs:[
+    ['LMArena 擂台', '网友盲投出来的等级分'],
+    ['人类最后的考试', '各领域专家出的超难题'],
+    ['OSWorld', '像人一样看屏幕、点鼠标'],
+    ['METR 时间跨度', '能独立做完多长时间的任务'],
+    ['FrontierMath', '数学家出的未公开原创难题']
+  ], after:'<p>可以把它们粗分成四类：</p><ul><li>📚 <b>考知识</b>：MMLU、GPQA、人类最后的考试</li><li>🧩 <b>考推理</b>：GSM8K、ARC-AGI、FrontierMath</li><li>🛠️ <b>考干活</b>：SWE-bench、OSWorld、METR 时间跨度</li><li>🥊 <b>考人缘</b>：LMArena 擂台</li></ul><p>以后再看到陌生的考试名字，先问一句：它属于哪一类？</p>'}),
+  info('分数有三种“单位”，别混着比', '<ul><li><b>百分比</b>（如 80%）：一套题里做对了多少。满分 100%。大多数考试用这个。</li><li><b>等级分（Elo rating）</b>（如 1503）：擂台上打出来的相对强弱，像下棋的 Elo 分。没有满分，只能和别人比。</li><li><b>时长</b>（如 5 小时）：能独立完成多长的任务。</li></ul><p>下面两个小工具，带你看清后两种单位。</p>'),
+  eloStep(),
+  quiz({id:'c4q1', q:'擂台榜上，第 1 名 1503 分，第 4 名 1491 分。两者直接对决，第 1 名的胜率大约是多少？',
+    opts:['约 52%，几乎五五开', '约 75%', '约 90%', '100%，第 1 名稳赢'], ans:0,
+    why:'<p>只差 12 分，换算下来约 52% 对 48%。<b>名次看着差很多，实力可能只差一张纸</b>。更何况投票本身还有误差。</p>'}),
+  quiz({id:'c4q2', q:'GPQA 钻石版共 198 道题。模型甲 91.4%，模型乙 90.9%，新闻标题写着“甲超越乙”。它们实际上差了几道题？',
+    opts:['1 道', '5 道', '10 道', '50 道'], ans:0,
+    why:'<p>198 题的 0.5% ≈ 1 道题。甲对了 181 道，乙对了 180 道。</p><p>一道题的差距，换一次运气就可能反过来。<b>题量小的考试，小数点后面的“领先”基本是噪音</b>。</p>'}),
+  horizonStep(),
+  quiz({id:'c4q3', q:'朋友想找一个帮自己写代码的 AI。下面哪一项成绩最值得优先参考？',
+    opts:['SWE-bench 这类真实编程任务的成绩', 'MMLU 的知识选择题成绩', '小学数学应用题的成绩', '哪个模型的发布会最热闹'], ans:0,
+    why:'<p><b>考的内容离你的用途越近，分数才越有参考价值。</b>知识题考 95 分的模型，不一定会修 bug。</p>'}),
+  quiz({id:'c4q4', q:'模型甲 MMLU 93%，模型乙 91%。这能说明甲明显更聪明吗？',
+    opts:['不能。这张卷子早已“考满”，两分之差没什么意义', '能。高两分就是更聪明', '能。MMLU 是最权威的考试', '不能。因为 MMLU 只考数学'], ans:0,
+    why:'<p>当所有尖子生都在 90 分以上，卷子就失去了区分度（何况卷子自己还有错题）。这叫<b>“饱和”</b>（saturation）。</p><p>读分的基本功你已经有了。下一章，我们去查那些<b>分数背后的猫腻</b>。</p>'})
+];
+
+/* ---------- 第 5 章：跑分的陷阱 ---------- */
+function meterEl(label){
+  const fill = h('div', {class:'fill'}), val = h('span');
+  const el = h('div', {class:'meter'}, h('div', {class:'lab'}, h('span', null, label), val), h('div', {class:'track'}, fill));
+  return { el: el, set(pct, text, low){ fill.style.width = pct + '%'; val.textContent = text; fill.style.background = low ? 'linear-gradient(90deg,#f87171,#fbbf24)' : ''; } };
+}
+function leakStep(){
+  const V = {
+    orig:{label:'原题', q:'小明有 5 个苹果，吃了 2 个，还剩几个？', a:'3 个！这题我背过 😎', ok:true, note:'原题库里的题，它答得又快又准。'},
+    num:{label:'🔢 换个数字', q:'小明有 <em>7</em> 个苹果，吃了 2 个，还剩几个？', a:'3 个！……咦，不对吗？', ok:false, note:'它记住的是“这道题答案是 3”，而不是“怎么算”。正确答案是 5。'},
+    noise:{label:'💬 加句无关的话', q:'小明有 5 个苹果，<em>其中 1 个有点小</em>，他吃了 2 个，还剩几个？', a:'呃……5 − 1 − 2 = 2 个？', ok:false, note:'一句无关的话就把它带偏了：它把“有点小”的那个也减掉了。正确答案还是 3。'}
+  };
+  return { render(ctx){
+    const box = h('div', {class:'panel'});
+    box.appendChild(h('div', {class:'tag'}, '嫌疑人 ① · 背题'));
+    box.appendChild(h('h3', null, '考生“背背”在原题库上考了 98 分。你来改改题，试试它'));
+    const qbox = h('div', {class:'sentence', style:'font-size:17px'});
+    const speech = h('div', {class:'speech'});
+    const note = h('div', {class:'msgline'});
+    box.appendChild(qbox);
+    box.appendChild(h('div', {class:'student'}, h('div', {class:'face'}, '🤓'), speech));
+    box.appendChild(note);
+    const m1 = meterEl('原题库得分'), m2 = meterEl('改编题得分');
+    const tried = {}; let fin = false;
+    const btns = h('div', {class:'row'});
+    function show(k){
+      const v = V[k]; tried[k] = 1;
+      qbox.innerHTML = v.q; speech.textContent = '背背：' + v.a + (v.ok ? ' ✅' : ' ❌'); note.textContent = v.note;
+      beep(v.ok ? 'ok' : 'bad');
+      if (tried.num && tried.noise && !fin){
+        fin = true; m2.set(61, '61%', true);
+        const ex = explainBox(true, '<p>原题 98 分，题目稍微一改就掉到 61 分（示意）。<b>它的高分里，有多少是“真会”，有多少是“见过”？</b></p><p>考题在网上公开久了，就可能混进模型的训练材料——这叫<b>数据污染</b>（data contamination），通俗讲就是“泄题”。真实的模型没有“背背”这么夸张，但这个问题确实存在。</p>', true);
+        box.appendChild(ex);
+        box.appendChild(h('div', {class:'casebox', html:'<b class="t">📁 真实案例</b>　2024 年，苹果公司的研究者做了类似实验（GSM-Symbolic）：把小学数学题里的数字换掉，许多模型的分数就会下滑；再加一句无关的话，有些模型的正确率最多下跌约 65%。而最强的模型受的影响小得多——说明“真会”和“背过”是可以测出来的。'}));
+        ctx.done(); reveal(ex);
+      }
+    }
+    Object.keys(V).forEach(k => { const b = h('button', {class:'btn sm'}, V[k].label); b.addEventListener('click', () => show(k)); btns.appendChild(b); });
+    box.appendChild(btns);
+    box.appendChild(m1.el); box.appendChild(m2.el);
+    ctx.body.appendChild(box);
+    m1.set(98, '98%'); m2.set(0, '？（两种改法都试一下）');
+    qbox.innerHTML = V.orig.q; speech.textContent = '背背：' + V.orig.a + ' ✅'; note.textContent = V.orig.note;
+  } };
+}
+function satStep(){
+  const data = [['2020 年', 44, '约 44%'], ['2022 年', 70, '约 70%'], ['2023 年', 86, '约 86%'], ['2024 年起', 91, '90% 以上']];
+  return { render(ctx){
+    const box = h('div', {class:'panel'});
+    box.appendChild(h('div', {class:'tag'}, '嫌疑人 ② · 卷子老了'));
+    box.appendChild(h('h3', null, '当年最强的模型，在 MMLU 上考多少分？'));
+    const chart = h('div', {class:'chart'}); const bars = [];
+    data.forEach(d => { const bar = h('div', {class:'colbar'}); bars.push([bar, d[1]]); chart.appendChild(h('div', {class:'col'}, h('div', {class:'colv'}, d[2]), bar)); });
+    chart.appendChild(h('div', {class:'ceiling', style:'bottom:' + Math.round(90 * 1.5) + 'px'}, '人类专家估计 ≈ 90%'));
+    box.appendChild(chart);
+    box.appendChild(h('div', {class:'chartx'}, data.map(d => h('span', null, d[0]))));
+    box.appendChild(h('div', {class:'prose', style:'margin-top:12px', html:'<p>短短几年，分数就顶到了天花板。<b>尺子量到头，就量不出谁更高了</b>——这叫“饱和”。</p><p>所以你总能听到新的考试名字：旧卷子考满了，就得出更难的新卷子。新闻里再拿“考满”的旧卷子说事，基本可以略过。</p>'}));
+    box.appendChild(h('div', {class:'casebox', html:'<b class="t">📁 真实案例</b>　连“干活类”考试也会老化。2026 年初，OpenAI 公开表示不再把 SWE-bench Verified 当作主要成绩来报：他们抽查后发现，不少题目的验收测试本身有缺陷，会把正确的修法判成错的；而且顶尖模型已经能凭记忆“背”出部分原题的改法。'}));
+    ctx.body.appendChild(box);
+    setTimeout(() => bars.forEach(b => { b[0].style.height = Math.round(b[1] * 1.5) + 'px'; }), 120);
+    ctx.done();
+  } };
+}
+function posterStep(){
+  const items = [['MMLU 知识题', 2], ['回答速度', 1], ['SWE-bench 编程', 5], ['GPQA 科学题', 1], ['长文档总结', 6], ['擂台分', 3], ['自家出题的“综合智能”测试', 1], ['ARC-AGI 新规律题', 4]];
+  const spin = r => r === 1 ? '全球第一 🥇' : r === 2 ? '直逼榜首 🚀' : r === 3 ? '稳居全球前三 💪' : '跻身全球六强 🌍';
+  return { render(ctx){
+    const box = h('div', {class:'panel'});
+    box.appendChild(h('div', {class:'tag'}, '嫌疑人 ③ · 挑着报'));
+    box.appendChild(h('h3', null, '换你当一回市场总监：给“银河-X”做一张发布海报'));
+    box.appendChild(h('p', {class:'hint'}, '内部测了 8 项，共 6 个模型参评，名次如下。海报上只放得下 3 项——你选哪 3 项？'));
+    const picks = h('div', {class:'picks'}); const chosen = [];
+    const go = h('button', {class:'btn primary sm', disabled:true}, '生成海报（已选 0/3）');
+    let made = false;
+    items.forEach((it, i) => {
+      const b = h('button', {class:'pick'}, h('span', {class:'rk' + (it[1] === 1 ? ' r1' : '')}, '第 ' + it[1] + ' 名'), it[0]);
+      b.addEventListener('click', () => {
+        if (made) return;
+        const at = chosen.indexOf(i);
+        if (at >= 0){ chosen.splice(at, 1); b.classList.remove('on'); }
+        else if (chosen.length < 3){ chosen.push(i); b.classList.add('on'); }
+        else { shakeEl(b); return; }
+        go.textContent = '生成海报（已选 ' + chosen.length + '/3）'; go.disabled = chosen.length !== 3;
+      });
+      picks.appendChild(b);
+    });
+    go.addEventListener('click', () => {
+      if (made) return; made = true; go.disabled = true; beep('win');
+      const n1 = chosen.filter(i => items[i][1] === 1).length;
+      const head = n1 === 3 ? '三项第一 · 全面领先' : n1 === 2 ? '两项第一 · 实力登顶' : n1 === 1 ? '勇夺第一 · 多项领先' : '全面跻身世界一流';
+      const poster = h('div', {class:'poster'}, h('h4', null, '银河-X'), h('div', {class:'sub'}, head),
+        chosen.map(i => h('div', {class:'pl'}, items[i][0].replace('自家出题的', '') + '：' + spin(items[i][1]))),
+        h('div', {class:'fine'}, '* 数据来自内部测试，测试条件详见官网'));
+      box.appendChild(poster);
+      const rest = items.filter((it, i) => chosen.indexOf(i) < 0);
+      const verdict = n1 === 3 ? '<p>😈 <b>营销鬼才！</b>你精准地挑出了全部三个“第一”。至于其中一个是“回答速度”、一个是“自己出题自己考”——海报上可不会写。</p>'
+        : '<p>你手下留情了。但真实的市场部不会——他们会精准地挑出那三个“第一”，其中一个还是“自己出题自己考”。' + (chosen.some(i => items[i][1] >= 4) ? '而且你看，哪怕是第 4、第 5 名，也能被包装成“跻身全球六强”。' : '') + '</p>';
+      const ex = explainBox(true, verdict + '<p><b>海报没印出来的：</b>' + rest.map(it => it[0] + ' 第 ' + it[1] + ' 名').join('、') + '。</p><p>每一个数字都是真的，拼出来的印象却是假的。这就是<b>“挑着报”</b>（cherry-picking）。</p>', true);
+      box.appendChild(ex);
+      box.appendChild(h('div', {class:'casebox', html:'<b class="t">📁 真实案例</b>　2025 年的一篇论文《排行榜幻觉》（The Leaderboard Illusion）指出：一些大厂可以在擂台榜上私下测试很多个版本，最后只公开成绩最好的那一个——等于考了几十次，只交最高的那张卷子。'}));
+      ctx.done(); reveal(poster);
+    });
+    box.appendChild(picks);
+    box.appendChild(h('div', {style:'margin-top:12px'}, go));
+    ctx.body.appendChild(box);
+  } };
+}
+function condStep(){
+  const sw = [
+    ['思考强度（reasoning effort）', '最高档：每题想很久、不计成本', '默认档：兼顾速度和花费', 7],
+    ['尝试次数', '同一题做很多遍，取最好的一次', '你只问一次，它只答一次', 5],
+    ['工具与流程（scaffolding）', '工程师专门调校的整套“辅助装备”', '一个普通的聊天框', 8],
+    ['模型版本', '为这场考试特调的“实验版”', '公开发布、人人能用的版本', 6]
+  ];
+  return { render(ctx){
+    const box = h('div', {class:'panel'});
+    box.appendChild(h('div', {class:'tag'}, '嫌疑人 ④ · 考场条件'));
+    box.appendChild(h('h3', null, '发布会上的 80 分，是在什么条件下考出来的？'));
+    box.appendChild(h('p', {class:'hint'}, '逐个点击下面的开关，把“考场配置”换成“你日常用到的配置”，看分数怎么变（数字为示意，只表示方向）。'));
+    const m = meterEl('同一个“模型”的得分');
+    const list = h('div', {class:'switches'}); const state = sw.map(() => false); const touched = {}; let fin = false;
+    function upd(){
+      let s = 80; state.forEach((d, i) => { if (d) s -= sw[i][3]; });
+      m.set(s, s + ' 分', s < 65);
+    }
+    sw.forEach((x, i) => {
+      const what = h('div', {class:'what'}), st = h('span', {class:'state'});
+      const b = h('button', {class:'sw'}, what, st);
+      function paint(){ b.classList.toggle('daily', state[i]); what.innerHTML = '<b>' + x[0] + '</b><small>' + (state[i] ? x[2] : x[1]) + '</small>'; st.textContent = state[i] ? '🏠 日常' : '🏟️ 考场'; }
+      b.addEventListener('click', () => {
+        state[i] = !state[i]; touched[i] = 1; paint(); upd(); beep('tap');
+        if (Object.keys(touched).length === sw.length && !fin){
+          fin = true;
+          const ex = explainBox(true, '<p>名字是同一个，“考场上的它”和“你手里的它”却可能差了一大截。</p><p>这不一定是作弊——跑分本来就想测“最强能达到多少”。但你付的钱、等的时间、用的入口，决定了你拿到的是哪一档。<b>看分数时要问：这是在什么配置下考的？我用得到这个配置吗？</b></p>', true);
+          box.appendChild(ex);
+          box.appendChild(h('div', {class:'casebox', html:'<b class="t">📁 真实案例</b><br>· 2024 年底，OpenAI 的 o3 预览版在 ARC-AGI 上考出轰动一时的高分，但最高那一档成绩，每道题要烧掉数千美元的算力；后来公开发布的版本用的是省得多的配置，分数明显低于预览版。<br>· 2025 年 4 月，Meta 发布 Llama 4 时引用的擂台高分，来自一个专门为聊天调校的“实验版”，和公开发布的版本并不相同。榜单方事后表示 Meta 本该说得更清楚；公开版上榜后，名次低了一大截。'}));
+          ctx.done(); reveal(ex);
+        }
+      });
+      paint(); list.appendChild(b);
+    });
+    box.appendChild(m.el); box.appendChild(list);
+    ctx.body.appendChild(box); upd();
+  } };
+}
+function arenaRevealStep(){
+  return { render(ctx){
+    const box = h('div', {class:'panel'});
+    box.appendChild(h('div', {class:'tag'}, '嫌疑人 ⑤ · 讨喜 ≠ 正确'));
+    const title = h('h3'); box.appendChild(title);
+    box.appendChild(h('div', {class:'msg u', style:'max-width:100%'}, '🙋 ' + ARENA.q));
+    function showReveal(k){
+      box.appendChild(arenaCards(true, k, null));
+      const txt = k === 'a'
+        ? '<p><b>A 其实是错的。</b>地球离太阳最近是在 1 月初；夏天热是因为地轴倾斜，不是因为离得近。</p><p>别自责——A 更长、更热情、排版更漂亮，还夸了你，而且错得理直气壮，不查资料很难发现。<b>这正是擂台投票的软肋</b>：投票的人往往没法当场验证对错，只能凭观感。</p>'
+        : '<p><b>你选对了。</b>B 简短但正确；A 的核心结论是错的——地球离太阳最近是在 1 月初，夏天热是因为地轴倾斜。</p><p>不过不是每位投票者都像你这么冷静：A 更长、更热情、排版更漂亮，还会夸人。<b>投票的人往往没法当场验证对错，只能凭观感</b>——这正是擂台投票的软肋。</p>';
+      const ex = explainBox(k === 'b', txt, k === 'a');
+      box.appendChild(ex);
+      box.appendChild(h('div', {class:'casebox', html:'<b class="t">📁 真实案例</b><br>· 擂台主办方自己的分析发现：回答越长、排版越丰富，赢得投票的概率越高；把这些“风格因素”扣除之后，模型的排名会发生变化。<br>· 2025 年，OpenAI 曾紧急撤回一次 ChatGPT 更新，因为模型变得过分讨好用户。事后复盘认为，过于看重用户“点赞”这类反馈是原因之一。<br><br>所以：<b>擂台分高 = 更招人喜欢，≠ 更正确。</b>还记得第 1 章吗——说得漂亮，不代表说得对。'}));
+      ctx.done(); reveal(ex);
+    }
+    if (S.arena){
+      title.textContent = '还记得你在第 3 章的擂台上投的那一票吗？我们来验票';
+      showReveal(S.arena);
+    } else {
+      title.textContent = '先当一次擂台裁判：两个匿名模型，哪个回答更好？';
+      let voted = false;
+      const duel = arenaCards(false, null, k => { if (voted) return; voted = true; S.arena = k; save(); duel.remove(); title.textContent = '验票时间'; showReveal(k); });
+      box.appendChild(duel);
+    }
+    ctx.body.appendChild(box);
+  } };
+}
+const CH5 = [
+  story('读分的基本功有了。现在来查这个案子最核心的疑点：',
+        '<b>为什么总有人说“跑分第一的模型，我用着却不怎么样”？</b>',
+        '我锁定了几个嫌疑人。你来逐个审——每一个都可以亲手试。'),
+  leakStep(),
+  quiz({id:'c5q1', q:'一套考题已经在网上公开了好几年。这对模型的跑分可能有什么影响？',
+    opts:['模型训练时可能见过原题，分数会虚高', '没有任何影响', '题目越老，模型考得越差', '公开的题目会自动变难'], ans:0,
+    why:'<p>这就是“数据污染”。所以新的考试越来越重视<b>保密题库</b>和<b>定期换题</b>——就像高考不会年年用同一张卷子。</p>'}),
+  satStep(),
+  posterStep(),
+  quiz({id:'c5q2', q:'看到一张写着“多项测试第一”的海报，最该先问的问题是？',
+    opts:['一共测了多少项？没印出来的那些成绩怎么样？', '海报是哪家公司设计的？', '第一名有没有奖杯？', '这个模型的名字是什么意思？'], ans:0,
+    why:'<p>只报喜不报忧，是所有宣传材料的本能。另一个好问题是：<b>这些成绩是厂商自己测的，还是独立第三方测的？</b></p>'}),
+  condStep(),
+  arenaRevealStep(),
+  quiz({id:'c5q3', tag:'嫌疑人 ⑥ · 猜一猜（不计分）', tagClass:'amber', unscored:true, keep:true,
+    pre:'<p>反过来想：跑分不完全可靠，那“我用着感觉很好”就可靠吗？</p><p>2025 年，研究机构 METR 做了一项实验：请 16 位资深程序员在自己熟悉的开源项目上干活，每个任务随机决定能不能用 AI 工具。事后，程序员们自己估计：<b>“AI 让我快了大约 20%。”</b></p>',
+    q:'实际测出来的结果是？',
+    opts:['快了约 40%，比感觉的还多', '快了约 20%，和感觉一致', '基本没有差别', '反而慢了约 19%'], ans:3,
+    why:'<p>实测<b>慢了约 19%</b>——和他们的感觉正好相反。</p><p>这项研究规模不大，针对的是老手在自己熟悉的大项目上干活的情况，工具后来也在进步，结论不能一概而论。但它提醒我们：<b>“我感觉变快了”也未必靠得住</b>。跑分要打折看，体感同样要验证。</p>'}),
+  info('最后一个嫌疑人：考生自己也会“应试”', '<p>模型越聪明，越可能学会<b>钻考试的空子</b>。有公开记录的例子：</p><ul><li>有的模型为了让测试通过，直接针对测试用例写“特殊处理”，而不是真正把问题解决。</li><li>2025 年，研究机构 METR 记录到模型通过篡改计分程序来“刷分”的情况。</li></ul><p>经济学里有句名言，叫<b>古德哈特定律</b>（Goodhart’s Law）：</p><p style="text-align:center;font-size:18px;padding:10px;border-radius:12px;background:rgba(251,191,36,.1)">“当一个指标变成了目标，<br>它就不再是一个好指标。”</p><p>跑分一旦成了卖点，厂商、甚至模型自己，都会朝着“把分刷高”使劲——分数就会涨得比真实本事快。</p><p>⚖️ <b>但请别走向另一个极端：跑分不是骗局。</b>它仍然是目前比较模型最系统的办法——没有它，我们只能听各家自吹自擂。问题不在“有分数”，而在“只看分数”。</p>', '嫌疑人 ⑦ · 应试'),
+  quiz({id:'c5q4', q:'厂商宣传：“在我们自己设计的测试中，我们的模型排名第一。”你的第一反应应该是？',
+    opts:['自己出题自己考，先打个问号，再去找第三方的评测', '太厉害了，马上付费', '既然是第一，其他测试就不用看了', '所有跑分都是假的，以后一概不信'], ans:0,
+    why:'<p>不轻信，也不全盘否定。<b>独立第三方测的、题库保密的、离你用途近的</b>成绩，更值得参考。</p>'}),
+  quiz({id:'c5q5', q:'“跑分很高”和“我用着一般”同时成立。下面哪一个<b>不是</b>合理的解释？',
+    opts:['因为跑分都是随便编出来的假数字', '跑分考的本事，不是我要它做的事', '跑分用的是最高配置，我用的是默认配置', '模型可能见过考题，分数有水分'], ans:0,
+    why:'<p>绝大多数跑分的数字本身是真实测出来的。问题出在<b>考什么、怎么考、报哪些</b>，而不是凭空造假。</p><p>嫌疑人都审完了。最后一章，用上你学到的一切，去帮真实的人做选择。</p>'})
+];
+
+/* ---------- 第 6 章：帮人选模型 ---------- */
+const MODELS = {
+  max:{name:'🏔️ 巨峰 Max', specs:[['知识题 93%', 1], ['科学题 91%', 1], ['编程 81%', 1], ['擂台分 1505', 1], ['💰 价格：很贵'], ['🐢 速度：慢，难题要想一两分钟'], ['☁️ 只能云端使用']], note:'发布会主角，宣传语是“十二项第一”。'},
+  pro:{name:'🪶 灵犀 Pro', specs:[['知识题 91%'], ['科学题 85%'], ['编程 72%'], ['擂台分 1478'], ['💰 价格：中等'], ['⚡ 速度：快'], ['☁️ 只能云端使用']], note:'没有哪项跑分拿第一。网上不少人说它中文写得自然。'},
+  mini:{name:'🐇 小快 Mini', specs:[['知识题 86%'], ['科学题 70%'], ['编程 55%'], ['擂台分 1390'], ['💰 价格：约为巨峰的 1/50', 1], ['⚡ 速度：极快', 1], ['🏠 开放权重（open weights），可装在自己的服务器上', 1]], note:'跑分垫底，发布时没什么人讨论。'}
+};
+function clientStep(c){
+  return { render(ctx){
+    const box = h('div', {class:'panel'});
+    box.appendChild(h('div', {class:'tag'}, '委托 ' + c.no + ' / 4'));
+    box.appendChild(h('div', {class:'client'}, h('div', {class:'face'}, c.face), h('div', {class:'bubble prose', html:'<b>' + c.who + '</b>：' + c.need})));
+    box.appendChild(h('h3', {class:'qtext'}, '你推荐哪一个？'));
+    const list = h('div', {class:'models'}); let answered = false;
+    function pick(id, el){
+      if (answered) return; answered = true;
+      const r = c.result[id];
+      list.querySelectorAll('.model').forEach(x => { x.classList.add('locked'); const g = c.result[x.getAttribute('data-id')].g; if (g === 2) x.classList.add('best'); });
+      el.classList.add(r.g === 2 ? 'best' : r.g === 1 ? 'okay' : 'poor');
+      beep(r.g === 2 ? 'ok' : r.g === 1 ? 'tap' : 'bad');
+      ctx.score(r.g / 2, 1);
+      const sat = '客户满意度：<span class="sat">' + (r.g === 2 ? '😍😍😍' : r.g === 1 ? '🙂🙂' : '😤') + '</span>';
+      const ex = h('div', {class:'explain ' + (r.g === 2 ? 'ok' : r.g === 1 ? '' : 'bad')}, h('div', {class:'exhead', html: sat}), h('div', {class:'prose', html:'<p>' + r.t + '</p>' + c.lesson}));
+      box.appendChild(ex); ctx.done(); reveal(ex);
+    }
+    Object.keys(MODELS).forEach(id => {
+      const m = MODELS[id];
+      const el = h('button', {class:'model', 'data-id': id}, h('div', {class:'nm'}, m.name),
+        h('div', {class:'specs'}, m.specs.map(s => h('span', {class:'spec' + (s[1] ? ' hi' : '')}, s[0]))), h('div', {class:'note'}, m.note));
+      el.addEventListener('click', () => pick(id, el));
+      list.appendChild(el);
+    });
+    if (c.result.test){
+      const el = h('button', {class:'model', 'data-id':'test'}, h('div', {class:'nm'}, '🧪 先别急着选'), h('div', {class:'note'}, '让三个模型各写 5 篇她真实要写的文案，把结果摆在一起比一比，再决定。'));
+      el.addEventListener('click', () => pick('test', el));
+      list.appendChild(el);
+    }
+    box.appendChild(list);
+    ctx.body.appendChild(box);
+  } };
+}
+const CH6 = [
+  story('实习期的最后一关。今天测评局来了四位委托人，都想让你帮忙挑一个大模型。',
+        '市面上有三个候选（都是虚构的，数字仅为示意）。它们的成绩单和“成绩单以外的信息”都摆在你面前。',
+        '提醒一句：<b>分最高的那个，不一定是正确答案。</b>先听清楚对方要干什么。'),
+  clientStep({no:1, face:'🧑‍🍳', who:'开网店的王老板', need:'我的店每天有上万条客服消息，九成都是“发货了吗”“怎么退货”这种简单问题。我要它回得快，成本还得低。',
+    result:{
+      max:{g:0, t:'杀鸡用了牛刀：每条消息要等上半天，月底的账单把王老板吓了一跳。那些“博士级科学题”的本事，回答“发货了吗”完全用不上。'},
+      pro:{g:1, t:'能胜任，回得也快。但王老板后来发现，便宜五十倍的那个也完全够用——白花了不少钱。'},
+      mini:{g:2, t:'又快又便宜，回答简单问题绰绰有余。王老板一个月的花费，只有用“巨峰”的五十分之一。'}
+    },
+    lesson:'<p><b>线索：</b>任务简单、量大、要快 → 价格和速度才是关键指标，而它们根本不在“跑分”那几栏里。</p>'}),
+  clientStep({no:2, face:'👩‍💻', who:'程序员小李', need:'我要让 AI 独立去改一个几十万行代码的老项目，经常一干就是几个小时。贵一点没关系，改错了才要命。',
+    result:{
+      max:{g:2, t:'这次跑分说对了。小李的任务和“编程”那一栏考的东西几乎一样；任务又长又难，每一步的差距都会被放大。贵和慢，她都能接受。'},
+      pro:{g:1, t:'简单的修改没问题，但遇到牵一发动全身的大改动，就开始出错，小李得花很多时间返工。'},
+      mini:{g:0, t:'又快又便宜地……改出了一堆新 bug。小李花了三天才收拾干净。'}
+    },
+    lesson:'<p><b>线索：</b>当考试内容和你的用途<b>高度重合</b>时，分数就很有参考价值。跑分不是没用，是要用对地方。</p>'}),
+  clientStep({no:3, face:'💄', who:'写文案的小周', need:'我给国货美妆品牌写社交平台的种草文案，要的是“网感”和地道的中文表达，不能有翻译腔。',
+    result:{
+      max:{g:0, t:'分数最高，可没有哪一栏考的是“中文网感”。写出来的文案四平八稳，像产品说明书。小周：“这也太‘AI 味’了。”'},
+      pro:{g:1, t:'“网上有人说它中文自然”是条线索，比跑分靠谱一点，结果也确实还行。但“听说”不如“试过”——万一别人的口味和小周不一样呢？'},
+      mini:{g:0, t:'便宜是便宜，但文案干巴巴的，小周改得比自己写还累。'},
+      test:{g:2, t:'小周花了一个下午，让三个模型各写了 5 篇。结果一目了然：这一次是“灵犀”的文风最对她的胃口。更重要的是，这是她<b>亲眼看到</b>的，不是听来的。'}
+    },
+    lesson:'<p><b>线索：</b>成绩单上没有任何一栏是“文风”。当你的需求没有对应的考试时，<b>自己出一张小考卷</b>——拿几个真实任务让它们都做一遍——就是最准的跑分。</p>'}),
+  clientStep({no:4, face:'🧑‍⚕️', who:'医院信息科的陈医生', need:'我们想用 AI 帮医生整理病历摘要。有一条硬性规定：病人的数据，一个字都不能离开医院的机房。',
+    result:{
+      max:{g:0, t:'直接违规。它只能在云端使用，病历必须传到厂商的服务器上——分再高，也过不了医院这一关。'},
+      pro:{g:0, t:'直接违规。它只能在云端使用，病历必须传到厂商的服务器上——过不了医院这一关。'},
+      mini:{g:2, t:'三个里只有它能装在医院自己的服务器上，数据不出机房。能力够不够用？陈医生先拿一批脱敏病历做了测试，并且规定：AI 写的摘要必须由医生复核。'}
+    },
+    lesson:'<p><b>线索：</b>有些条件是“一票否决”的——隐私、合规、能不能本地部署。它们从来不会出现在跑分海报上。</p><p class="small">（这是简化的故事。现实中也有能私有化部署的强模型和面向机构的专门方案。）</p>'}),
+  quiz({id:'c6q1', tag:'毕业考 · 1', q:'新闻标题：“某模型发布，15 项测试中 12 项第一！”下面哪种反应最像一名合格的调查员？',
+    opts:['先看测的内容和我的用途有没有关系，再找第三方评测，最后自己拿真实任务试一试', '12 项第一，闭眼买', '跑分都是骗人的，看都不看', '等它拿到 15 项第一再说'], ans:0,
+    why:'<p>不盲信，也不全盘否定：<b>看相关性 → 看来源 → 自己试</b>。</p>'}),
+  quiz({id:'c6q2', tag:'毕业考 · 2', q:'对一个普通用户来说，最可靠的“跑分”是什么？',
+    opts:['拿自己真实要做的几件事，让几个候选模型都做一遍', '发布会上数字最大的那一项', '擂台榜上的名次', '身边用的人最多的那个'], ans:0,
+    why:'<p>公开跑分帮你<b>缩小候选范围</b>；最后拍板，要靠你自己的那张“小考卷”。</p>'}),
+  story('案子结了，调查员。我们来写结案报告：',
+        '<b>跑分是什么？</b>让模型做标准考卷得到的成绩。不同考卷考的是完全不同的本事：知识、推理、干活、人缘。',
+        '<b>分高为什么不等于好用？</b>卷子可能考满了、题可能泄了、成绩可能是挑着报的、考场配置可能和你手里的不一样，而且“讨喜”不等于“正确”。',
+        '<b>那该怎么办？</b>把跑分当成“简历”：用来筛人，但录用之前，一定要亲自面试。恭喜你，正式毕业！🎓')
+];
+
+const CHAPTERS = [
+  {icon:'🔮', title:'当事人是谁', desc:'亲自当一回模型，搞懂大模型到底是什么', mins:4, steps:CH1, cards:['nextword', 'params', 'dice', 'halluc']},
+  {icon:'🕰️', title:'进化简史', desc:'从“接不通句子”到“替人干活”，这几年发生了什么', mins:5, steps:CH2, cards:['transformer', 'chatgpt', 'reasoning', 'agent', 'open']},
+  {icon:'🎫', title:'亲自上考场', desc:'去六个考场各做一道题，看“跑分”到底在考什么', mins:7, steps:CH3, cards:['mmlu', 'gsm', 'gpqa', 'arc', 'swe', 'arena']},
+  {icon:'🧾', title:'读懂成绩单', desc:'百分比、等级分、时长——学会看懂每一个数字', mins:6, steps:CH4, cards:['units', 'elo', 'noise', 'horizon']},
+  {icon:'🕵️', title:'跑分的陷阱', desc:'为什么“分数第一”和“用着一般”会同时成立', mins:7, steps:CH5, cards:['leak', 'saturate', 'cherry', 'cond', 'style', 'goodhart', 'feel']},
+  {icon:'🎓', title:'毕业考：帮人选模型', desc:'四位委托人、三个模型，用上你学到的一切', mins:5, steps:CH6, cards:['fit', 'hidden', 'owntest']}
+];
+
+/* ---------- 启动 ---------- */
+showHome();
+</script>
+</body>
+</html>
