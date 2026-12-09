@@ -207,8 +207,8 @@ input[type=range]{width:100%;accent-color:#7c6cf0;height:28px;margin:6px 0}
 .meter .fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--green),var(--cyan));transition:width .5s,background .5s}
 .chart{display:flex;align-items:flex-end;gap:10px;height:190px;margin-top:14px;padding:0 4px;border-bottom:1px solid var(--line);position:relative}
 .chart .col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
-.chart .colbar{width:100%;max-width:56px;border-radius:8px 8px 0 0;background:linear-gradient(180deg,var(--violet),#3b3f9a);transition:height .8s cubic-bezier(.2,.8,.2,1);height:0}
-.chart .colv{font-size:13px;font-weight:700;margin-bottom:3px}
+.chart .colbar{width:100%;max-width:56px;border-radius:8px 8px 0 0;background:linear-gradient(180deg,var(--violet),#3b3f9a);transition:height .8s cubic-bezier(.2,.8,.2,1);height:0;overflow:hidden;display:flex;justify-content:center;align-items:flex-start}
+.chart .colbar span{font-size:12px;font-weight:700;padding-top:6px;white-space:nowrap}
 .chartx{display:flex;gap:10px;padding:4px 4px 0;font-size:12.5px;color:var(--muted)}
 .chartx span{flex:1;text-align:center}
 .ceiling{position:absolute;left:0;right:0;border-bottom:2px dashed var(--amber);font-size:12px;line-height:1.4;color:var(--amber);text-align:left;padding-left:4px}
@@ -232,14 +232,14 @@ input[type=range]{width:100%;accent-color:#7c6cf0;height:28px;margin:6px 0}
 .casebox b.t{color:var(--pink)}
 
 /* clients */
-.client{display:flex;gap:12px;align-items:flex-start;margin-bottom:10px}
+.client{display:flex;gap:12px;align-items:flex-start;margin:14px 0 10px}
 .client .face{font-size:44px;line-height:1}
-.models{display:grid;gap:10px;margin-top:10px}
+.models{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-top:10px}
 .model{text-align:left;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;background:rgba(255,255,255,.04);transition:all .15s;width:100%}
 .model:hover{border-color:var(--cyan)}
 .model .nm{font-weight:800;font-size:17px}
 .model .specs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-.spec{font-size:12.5px;padding:2px 9px;border-radius:99px;background:rgba(255,255,255,.07);white-space:nowrap}
+.spec{font-size:12.5px;padding:2px 9px;border-radius:12px;background:rgba(255,255,255,.07)}
 .spec.hi{background:rgba(251,191,36,.18);color:var(--amber)}
 .model .note{font-size:13.5px;color:var(--muted);margin-top:6px}
 .model.locked{pointer-events:none;opacity:.5}
@@ -254,9 +254,9 @@ input[type=range]{width:100%;accent-color:#7c6cf0;height:28px;margin:6px 0}
 .hero h1{font-size:44px;margin:10px 0 0;letter-spacing:4px;background:linear-gradient(90deg,var(--cyan),var(--violet),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
 .hero .subt{color:var(--muted);margin:6px 0 18px}
 .ticker{overflow:hidden;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:18px 0;padding:8px 0;white-space:nowrap;mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
-.ticker div{display:inline-block;animation:tick 38s linear infinite;padding-left:100%}
+.ticker div{display:inline-block;animation:tick 50s linear infinite}
 .ticker span{margin-right:44px;color:#cfd7f5}
-@keyframes tick{to{transform:translateX(-100%)}}
+@keyframes tick{to{transform:translateX(-50%)}}
 .feat{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0;text-align:left}
 .feat div{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:14px}
 .feat b{display:block;font-size:15px;margin-bottom:2px}
@@ -308,6 +308,7 @@ input[type=range]{width:100%;accent-color:#7c6cf0;height:28px;margin:6px 0}
   .cell{width:26px;height:26px}
   .sentence{font-size:18px}
   .stats .stat{padding:3px 8px;font-size:13px}
+  .bigstat{font-size:26px}
 }
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}.ticker div{animation:none;padding-left:0}}
 </style>
@@ -595,7 +596,7 @@ function showHome(){
       h('div', {class:'feat'},
         h('div', null, h('b', null, '🎮 玩，不是背'), '亲手当一回模型、亲自上考场、亲手做一张“屠榜海报”。'),
         h('div', null, h('b', null, '🧭 从零开始'), '6 个章节，从“大模型是什么”一路到“怎么挑适合自己的”。'),
-        h('div', null, h('b', null, '⏱ 约 30 分钟'), '进度自动保存在这台设备上，随时可以接着玩。')),
+        h('div', null, h('b', null, '🕒 约 30 分钟'), '进度自动保存在这台设备上，随时可以接着玩。')),
       h('div', {class:'row center'},
         h('button', {class:'btn primary', style:'font-size:18px;padding:14px 34px', onclick: () => { beep('ok'); started ? showMap() : runChapter(0); }}, started ? '继续调查 →' : '开始调查 →'),
         started ? null : h('button', {class:'btn', onclick: showMap}, '先看看地图'))),
@@ -710,7 +711,7 @@ const CARDS = {
 // 关键词的英文对照（显示在每张知识卡的标题下方）
 const CARD_EN = {
   nextword:"Next-token prediction", params:"Parameters & training", dice:"Probability & sampling", halluc:"Hallucination",
-  transformer:"Transformer", chatgpt:"The ChatGPT moment", reasoning:"Reasoning model", agent:"AI agent", open:"Open weights vs. closed models",
+  transformer:"The architecture behind GPT (2017)", chatgpt:"The ChatGPT moment", reasoning:"Reasoning model", agent:"AI agent", open:"Open weights vs. closed models",
   mmlu:"Massive Multitask Language Understanding", gsm:"Grade School Math 8K", gpqa:"Graduate-Level Google-Proof Q&A",
   arc:"Abstraction and Reasoning Corpus", swe:"Software engineering benchmark", arena:"LMArena · blind human voting",
   units:"Three units: percent / rating / time", elo:"Elo rating", noise:"Noise & margin of error", horizon:"Time horizon (METR)",
@@ -1189,7 +1190,7 @@ function horizonStep(){
   const pts = [
     {y:'2020 年', m:0.17, t:'约 10 秒'}, {y:'2022 年', m:0.6, t:'约半分钟'}, {y:'2023 年', m:5, t:'约 5 分钟'},
     {y:'2024 年', m:30, t:'约半小时'}, {y:'2025 年初', m:60, t:'约 1 小时'}, {y:'2025 年底', m:290, t:'约 5 小时'},
-    {y:'2026 年初', m:720, t:'十小时以上（误差范围很大）'}
+    {y:'2026 年初', m:720, t:'10 小时以上', n:'这个估计的误差范围很大'}
   ];
   const tasks = [
     ['回答一个简单的事实问题', '几秒', 0.1], ['在网上查到一个具体的数据', '约 2 分钟', 2], ['写个小脚本整理一张表格', '约 20 分钟', 20],
@@ -1202,18 +1203,19 @@ function horizonStep(){
     box.appendChild(h('p', {class:'hint'}, '研究机构 METR 换了个量法：不问“答对几题”，而是问“AI 有一半把握独立做完的任务，人类专家要做多久”。拖到最右边看看。'));
     const slider = h('input', {type:'range', min:0, max:pts.length - 1, step:1, value:0, 'aria-label':'年份'});
     const big = h('div', {class:'bigstat'});
+    const bignote = h('div', {class:'small', style:'text-align:center;min-height:20px;margin-top:-4px'});
     const list = h('div', {class:'tasklist'}); const els = [];
     tasks.forEach(t => { const st = h('span', {class:'st'}); const el = h('div', {class:'task'}, h('span', null, t[0] + '（人类' + t[1] + '）'), st); els.push([el, st]); list.appendChild(el); });
     const cap = h('div', {class:'explain', style:'display:none', html:'<p>METR 估计，这个“时间跨度”长期以来大约每 7 个月翻一倍，近两年还在加快。</p><p>但要注意两点：① 这是 <b>50% 成功率</b>下的时长——也就是说一半会失败；② 量的主要是<b>软件类任务</b>，换成别的工作未必如此，而且越长的任务误差越大。</p>'});
     let fin = false;
     function upd(){
       const p = pts[+slider.value];
-      big.textContent = p.y + '：' + p.t;
+      big.textContent = p.y + '：' + p.t; bignote.textContent = p.n || '';
       els.forEach((e, i) => { const can = tasks[i][2] <= p.m; e[0].classList.toggle('can', can); e[1].textContent = can ? '✅ 有一半把握' : '⏳ 还不行'; });
       if (+slider.value === pts.length - 1 && !fin){ fin = true; cap.style.display = ''; beep('ok'); ctx.done(); reveal(cap); }
     }
     slider.addEventListener('input', upd);
-    box.appendChild(slider); box.appendChild(big); box.appendChild(list); box.appendChild(cap);
+    box.appendChild(slider); box.appendChild(big); box.appendChild(bignote); box.appendChild(list); box.appendChild(cap);
     ctx.body.appendChild(box); upd();
   } };
 }
@@ -1299,13 +1301,13 @@ function leakStep(){
   } };
 }
 function satStep(){
-  const data = [['2020 年', 44, '约 44%'], ['2022 年', 70, '约 70%'], ['2023 年', 86, '约 86%'], ['2024 年起', 91, '90% 以上']];
+  const data = [['2020 年', 44, '约 44%'], ['2022 年', 70, '约 70%'], ['2023 年', 86, '约 86%'], ['2024 年起', 91, '90%+']];
   return { render(ctx){
     const box = h('div', {class:'panel'});
     box.appendChild(h('div', {class:'tag'}, '嫌疑人 ② · 卷子老了'));
     box.appendChild(h('h3', null, '当年最强的模型，在 MMLU 上考多少分？'));
     const chart = h('div', {class:'chart'}); const bars = [];
-    data.forEach(d => { const bar = h('div', {class:'colbar'}); bars.push([bar, d[1]]); chart.appendChild(h('div', {class:'col'}, h('div', {class:'colv'}, d[2]), bar)); });
+    data.forEach(d => { const bar = h('div', {class:'colbar'}, h('span', null, d[2])); bars.push([bar, d[1]]); chart.appendChild(h('div', {class:'col'}, bar)); });
     chart.appendChild(h('div', {class:'ceiling', style:'bottom:' + Math.round(90 * 1.5) + 'px'}, '人类专家估计 ≈ 90%'));
     box.appendChild(chart);
     box.appendChild(h('div', {class:'chartx'}, data.map(d => h('span', null, d[0]))));
